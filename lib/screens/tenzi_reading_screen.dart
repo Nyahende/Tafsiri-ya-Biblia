@@ -1,4 +1,7 @@
+import 'dart:async';
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import '../services/audio_bible_service.dart';
 import 'tenzi_audio_panel.dart';
 
 import '../models/tenzi.dart';
@@ -29,12 +32,37 @@ class _TenziReadingScreenState extends State<TenziReadingScreen> {
   late Tenzi _currentHymn;
 
   bool _isChangingHymn = false;
+  StreamSubscription<MediaItem?>? _mediaSubscription;
+  String? _previousMediaId;
+
+  Future<void> _followPlayback(MediaItem? item) async {
+    final previous = _previousMediaId;
+    _previousMediaId = item?.id;
+    if (previous != 'tenzi|${_currentHymn.number}' ||
+        item == null ||
+        item.id == previous) {
+      return;
+    }
+    final number = audioBibleHandler.currentHymn?.number;
+    if (number == null) return;
+    final hymn = await TenziService.getTenziByNumber(number);
+    if (!mounted ||
+        hymn == null ||
+        audioBibleHandler.mediaItem.value?.id != item.id ||
+        previous != 'tenzi|${_currentHymn.number}') {
+      return;
+    }
+    setState(() => _currentHymn = hymn);
+    _scrollToTop();
+  }
 
   @override
   void initState() {
     super.initState();
 
     _currentHymn = widget.hymn;
+    _previousMediaId = audioBibleHandler.mediaItem.value?.id;
+    _mediaSubscription = audioBibleHandler.mediaItem.listen(_followPlayback);
   }
 
   Future<void> _openPreviousHymn() async {
@@ -115,6 +143,7 @@ class _TenziReadingScreenState extends State<TenziReadingScreen> {
 
   @override
   void dispose() {
+    _mediaSubscription?.cancel();
     _scrollController.dispose();
 
     super.dispose();

@@ -26,7 +26,24 @@ class _TenziAudioPanelState extends State<TenziAudioPanel> {
   @override
   void initState() {
     super.initState();
-    _ready = _downloads.initialize();
+    _ready = _initialize();
+  }
+
+  Future<void> _initialize() async {
+    await _downloads.initialize();
+    await audioBibleHandler.initializeHymnPreferences();
+  }
+
+  Future<void> _skip(bool forward) async {
+    try {
+      if (forward) {
+        await audioBibleHandler.skipToNext();
+      } else {
+        await audioBibleHandler.skipToPrevious();
+      }
+    } catch (error) {
+      _message('Imeshindikana kucheza wimbo. Jaribu tena.');
+    }
   }
 
   void _message(String text) {
@@ -128,7 +145,7 @@ class _TenziAudioPanelState extends State<TenziAudioPanel> {
           }
           if (snapshot.hasError) {
             return TextButton(
-              onPressed: () => setState(() => _ready = _downloads.initialize()),
+              onPressed: () => setState(() => _ready = _initialize()),
               child: const Text('Imeshindikana kupakia sauti. Jaribu tena.'),
             );
           }
@@ -320,7 +337,69 @@ class _TenziAudioPanelState extends State<TenziAudioPanel> {
                           ),
                         ],
                       ),
-                      if (active)
+                      if (active) ...[
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            IconButton(
+                              tooltip: 'Wimbo uliopita wenye sauti',
+                              onPressed:
+                                  !busy &&
+                                      audioBibleHandler.adjacentHymnNumber(
+                                            track.number,
+                                            forward: false,
+                                          ) !=
+                                          null
+                                  ? () => _skip(false)
+                                  : null,
+                              icon: const Icon(Icons.skip_previous_rounded),
+                            ),
+                            IconButton(
+                              tooltip: 'Wimbo unaofuata wenye sauti',
+                              onPressed:
+                                  !busy &&
+                                      audioBibleHandler.adjacentHymnNumber(
+                                            track.number,
+                                            forward: true,
+                                          ) !=
+                                          null
+                                  ? () => _skip(true)
+                                  : null,
+                              icon: const Icon(Icons.skip_next_rounded),
+                            ),
+                          ],
+                        ),
+                        ValueListenableBuilder<TenziPlaybackMode>(
+                          valueListenable: audioBibleHandler.hymnMode,
+                          builder: (context, mode, _) => Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 5,
+                            children: [
+                              for (final option in TenziPlaybackMode.values)
+                                ChoiceChip(
+                                  label: Text(switch (option) {
+                                    TenziPlaybackMode.stop => 'Simama',
+                                    TenziPlaybackMode.next => 'Endelea',
+                                    TenziPlaybackMode.repeat => 'Rudia',
+                                  }),
+                                  selected: mode == option,
+                                  onSelected: busy
+                                      ? null
+                                      : (_) async {
+                                          try {
+                                            await audioBibleHandler.setHymnMode(
+                                              option,
+                                            );
+                                          } catch (_) {
+                                            _message(
+                                              'Imeshindikana kuhifadhi mpangilio.',
+                                            );
+                                          }
+                                        },
+                                ),
+                            ],
+                          ),
+                        ),
                         Wrap(
                           alignment: WrapAlignment.center,
                           spacing: 5,
@@ -336,6 +415,7 @@ class _TenziAudioPanelState extends State<TenziAudioPanel> {
                               ),
                           ],
                         ),
+                      ],
                     ],
                   );
                 },
