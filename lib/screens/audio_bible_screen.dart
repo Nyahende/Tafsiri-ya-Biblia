@@ -125,28 +125,33 @@ class _AudioBibleScreenState extends State<AudioBibleScreen> {
           ),
         ),
       ),
+      // Keep the entire book-selection screen scrollable. On devices with
+      // large system text or display zoom, the header/history controls can
+      // otherwise consume the available height and squeeze out the book list.
       body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(),
-            _buildContinueListeningCard(),
-            _buildListeningHistoryButton(),
-            _buildTestamentSelector(),
-            const SizedBox(height: 14),
-            Expanded(
-              child: _filteredBooks.isEmpty
-                  ? _buildEmptyState()
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 30),
-                      itemCount: _filteredBooks.length,
-                      separatorBuilder: (_, __) {
-                        return const SizedBox(height: 10);
-                      },
-                      itemBuilder: (context, index) {
-                        return _buildBookCard(_filteredBooks[index], index);
-                      },
-                    ),
-            ),
+        child: CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          slivers: [
+            SliverToBoxAdapter(child: _buildHeader()),
+            SliverToBoxAdapter(child: _buildContinueListeningCard()),
+            SliverToBoxAdapter(child: _buildListeningHistoryButton()),
+            SliverToBoxAdapter(child: _buildTestamentSelector()),
+            const SliverToBoxAdapter(child: SizedBox(height: 14)),
+            if (_filteredBooks.isEmpty)
+              SliverToBoxAdapter(child: _buildEmptyState())
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 30),
+                sliver: SliverList(
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    if (index.isOdd) {
+                      return const SizedBox(height: 10);
+                    }
+                    final bookIndex = index ~/ 2;
+                    return _buildBookCard(_filteredBooks[bookIndex], bookIndex);
+                  }, childCount: _filteredBooks.length * 2 - 1),
+                ),
+              ),
           ],
         ),
       ),
@@ -180,7 +185,7 @@ class _AudioBibleScreenState extends State<AudioBibleScreen> {
                 try {
                   await audioBibleHandler.loadChapter(chapter);
                 } catch (error) {
-                  if (!mounted) return;
+                  if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text(
@@ -365,8 +370,9 @@ class _AudioBibleScreenState extends State<AudioBibleScreen> {
                                     ),
                                   );
                                   if (confirmed != true ||
-                                      !sheetContext.mounted)
+                                      !sheetContext.mounted) {
                                     return;
+                                  }
                                   updateSheet(() => busy = true);
                                   try {
                                     await audioBibleHandler
@@ -495,8 +501,9 @@ class _AudioBibleScreenState extends State<AudioBibleScreen> {
                                           ),
                                         );
                                         if (confirmed != true ||
-                                            !sheetContext.mounted)
+                                            !sheetContext.mounted) {
                                           return;
+                                        }
                                         updateSheet(() => busy = true);
                                         try {
                                           await audioBibleHandler

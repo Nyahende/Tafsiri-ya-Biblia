@@ -146,7 +146,7 @@ class _VerseReadingScreenState extends State<VerseReadingScreen> {
     final BuildContext? targetContext =
         _verseKeys[targetVerseNumber]?.currentContext;
 
-    if (targetContext != null) {
+    if (targetContext != null && targetContext.mounted) {
       await Scrollable.ensureVisible(
         targetContext,
         alignment: 0.28,

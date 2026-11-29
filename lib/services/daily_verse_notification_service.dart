@@ -4,6 +4,8 @@ import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'bible_service.dart';
+import 'daily_encouragement_service.dart';
+import 'je_wajua_discovery_service.dart';
 
 class DailyVerseNotificationTarget {
   const DailyVerseNotificationTarget({
@@ -30,10 +32,37 @@ class DailyVerseNotificationService {
 
   static void Function(DailyVerseNotificationTarget target)? onNotificationTap;
   static DailyVerseNotificationTarget? _pendingTarget;
+  static void Function(JeWajuaDiscovery discovery)? onJeWajuaRead;
+  static JeWajuaDiscovery? _pendingJeWajua;
 
   static const String _channelId = 'neno_la_leo_channel';
   static const String _channelName = 'Neno la Leo';
   static const String _channelDescription = 'Arifa ya kila siku ya Neno la Leo';
+
+  // Shared presentation for scheduled morning and evening notifications.
+  static String _notificationTitleForHour(int hour) =>
+      hour == 7 ? 'Neno la Leo ☀️' : 'Neno la Leo 🌘';
+  static const Color _notificationAccent = Color(0xFFD4A017);
+
+  static String _buildNotificationBody(DailyBibleVerse verse, String greeting) {
+    return '${verse.verseText}\n\n'
+        '📖 ${verse.reference}\n\n'
+        '❤️ $greeting\n\n';
+  }
+
+  static NotificationDetails _notificationDetails(String body) {
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        _channelId,
+        _channelName,
+        channelDescription: _channelDescription,
+        importance: Importance.high,
+        priority: Priority.high,
+        color: _notificationAccent,
+        styleInformation: BigTextStyleInformation(body),
+      ),
+    );
+  }
 
   /// Initialize local notifications.
   static Future<void> initialize() async {
@@ -102,6 +131,23 @@ class DailyVerseNotificationService {
       return;
     }
 
+    if (payload.startsWith('JW|')) {
+      final String discoveryId = payload.substring(3);
+      for (final JeWajuaDiscovery discovery
+          in JeWajuaDiscoveryService.discoveries) {
+        if (discovery.id == discoveryId) {
+          final handler = onJeWajuaRead;
+          if (handler == null) {
+            _pendingJeWajua = discovery;
+          } else {
+            handler(discovery);
+          }
+          return;
+        }
+      }
+      return;
+    }
+
     final List<String> parts = payload.split('|');
 
     // Current payload format:
@@ -137,6 +183,13 @@ class DailyVerseNotificationService {
   /// Opens a notification that launched the app once normal app navigation
   /// is ready (after the splash screen has opened HomeScreen).
   static void openPendingNotification() {
+    final JeWajuaDiscovery? pendingDiscovery = _pendingJeWajua;
+    final jeWajuaHandler = onJeWajuaRead;
+    if (pendingDiscovery != null && jeWajuaHandler != null) {
+      _pendingJeWajua = null;
+      jeWajuaHandler(pendingDiscovery);
+    }
+
     final DailyVerseNotificationTarget? target = _pendingTarget;
     final handler = onNotificationTap;
 
@@ -148,17 +201,148 @@ class DailyVerseNotificationService {
     handler(target);
   }
 
+  // Keep Je, Wajua? notification IDs separate from Neno la Leo IDs.
+  static int _jeWajuaNotificationIdForDate(DateTime date) {
+    return 70000000 +
+        ((date.year % 100) * 10000) +
+        (date.month * 100) +
+        date.day;
+  }
+
+  static NotificationDetails _jeWajuaNotificationDetails(String body) {
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        'je_wajua_channel',
+        'Je, Wajua?',
+        channelDescription: 'Ugunduzi wa Biblia wa kila siku',
+        importance: Importance.high,
+        priority: Priority.high,
+        color: const Color(0xFFD4A017),
+        styleInformation: BigTextStyleInformation(body),
+        actions: const <AndroidNotificationAction>[
+          AndroidNotificationAction(
+            'je_wajua_read',
+            'Soma Andiko',
+            showsUserInterface: true,
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _jeWajuaNotificationBody(JeWajuaDiscovery discovery) {
+    final String references = discovery.references
+        .map((JeWajuaReference reference) => reference.display)
+        .join(' · ');
+    return '${discovery.headline}\n\n'
+        '${discovery.fact}\n\n'
+        '✨ ${discovery.moreDetail}\n\n'
+        '📖 $references';
+  }
+
+  /// Schedule one Je, Wajua? discovery per day at 12:00 noon.
+  /// Rebuilds its own schedule without cancelling Neno la Leo notifications.
+  static Future<void> scheduleJeWajuaNotifications({
+    int daysToSchedule = 30,
+  }) async {
+    if (!_initialized) {
+      await initialize();
+    }
+
+    final DateTime now = DateTime.now();
+    for (int i = -1; i <= 60; i++) {
+      final DateTime date = DateTime(now.year, now.month, now.day + i);
+      await _notifications.cancel(_jeWajuaNotificationIdForDate(date));
+    }
+
+    final AndroidFlutterLocalNotificationsPlugin? androidPlugin = _notifications
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    bool exactAllowed = false;
+    try {
+      exactAllowed =
+          await androidPlugin?.canScheduleExactNotifications() ?? false;
+    } on PlatformException {
+      // Inexact scheduling remains available when special alarm access is not.
+    }
+    AndroidScheduleMode scheduleMode = exactAllowed
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
+
+    for (int i = 0; i < daysToSchedule; i++) {
+      final DateTime date = DateTime(now.year, now.month, now.day + i);
+      final DateTime noon = DateTime(date.year, date.month, date.day, 12);
+      if (!noon.isAfter(now)) {
+        continue;
+      }
+
+      final JeWajuaDiscovery discovery =
+          JeWajuaDiscoveryService.discoveryForDate(date);
+      final String body = _jeWajuaNotificationBody(discovery);
+      final int id = _jeWajuaNotificationIdForDate(date);
+      final tz.TZDateTime scheduledTime = tz.TZDateTime.from(noon, tz.local);
+      final NotificationDetails details = _jeWajuaNotificationDetails(body);
+      final String payload = 'JW|${discovery.id}';
+
+      try {
+        await _notifications.zonedSchedule(
+          id,
+          '💡 Je, Wajua?',
+          body,
+          scheduledTime,
+          details,
+          androidScheduleMode: scheduleMode,
+          payload: payload,
+        );
+      } on PlatformException catch (error) {
+        if (scheduleMode != AndroidScheduleMode.exactAllowWhileIdle ||
+            error.code != 'exact_alarms_not_permitted') {
+          rethrow;
+        }
+        scheduleMode = AndroidScheduleMode.inexactAllowWhileIdle;
+        await _notifications.zonedSchedule(
+          id,
+          '💡 Je, Wajua?',
+          body,
+          scheduledTime,
+          details,
+          androidScheduleMode: scheduleMode,
+          payload: payload,
+        );
+      }
+    }
+  }
+
   /// Schedule Neno la Leo notifications for upcoming days.
   ///
-  /// The same Neno la Leo is scheduled twice each day: at 07:00 and 19:00.
-  /// Each date is calculated independently through BibleService, so both
-  /// notifications contain exactly the same Neno la Leo as the app.
+  /// The same Neno la Leo and encouraging greeting are scheduled twice each
+  /// day: at 07:00 and 19:00. Greetings are separate from Scripture text.
   static Future<void> scheduleDailyVerseNotifications({
     int daysToSchedule = 30,
   }) async {
     // Remove previously scheduled Neno la Leo notifications before
     // rebuilding the schedule.
     await cancelScheduledDailyVerseNotifications();
+
+    // Use accurate alarms when Android has authorized them. Otherwise keep
+    // scheduling notifications without requiring special alarm access.
+    final AndroidFlutterLocalNotificationsPlugin? androidPlugin = _notifications
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    bool exactAlarmsAllowed = false;
+    try {
+      exactAlarmsAllowed =
+          await androidPlugin?.canScheduleExactNotifications() ?? false;
+    } on PlatformException catch (error) {
+      print('[NENO LA LEO] Exact-alarm check failed: ${error.code}');
+    }
+
+    AndroidScheduleMode scheduleMode = exactAlarmsAllowed
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
+    print('[NENO LA LEO] Scheduling mode: $scheduleMode');
 
     final DateTime now = DateTime.now();
     const List<int> notificationHours = <int>[7, 19];
@@ -169,6 +353,7 @@ class DailyVerseNotificationService {
       final DailyBibleVerse verse = await BibleService.getVerseOfTheDay(
         date: date,
       );
+      final String greeting = DailyEncouragementService.messageForDate(date);
 
       for (final int hour in notificationHours) {
         final DateTime scheduledDateTime = DateTime(
@@ -189,28 +374,41 @@ class DailyVerseNotificationService {
           tz.local,
         );
 
-        final String notificationBody =
-            '${verse.verseText}\n\n${verse.reference}';
+        final String notificationBody = _buildNotificationBody(verse, greeting);
 
-        await _notifications.zonedSchedule(
-          _notificationIdForDateAndHour(date, hour),
-          'Neno la Leo 📖',
-          notificationBody,
-          scheduledTime,
-          NotificationDetails(
-            android: AndroidNotificationDetails(
-              _channelId,
-              _channelName,
-              channelDescription: _channelDescription,
-              importance: Importance.high,
-              priority: Priority.high,
-              styleInformation: BigTextStyleInformation(notificationBody),
-            ),
-          ),
-          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-          payload:
-              '${verse.bookName}|${verse.chapterNumber}|${verse.chapterCount}|${verse.verseNumber}',
-        );
+        final int notificationId = _notificationIdForDateAndHour(date, hour);
+        final String payload =
+            '${verse.bookName}|${verse.chapterNumber}|${verse.chapterCount}|${verse.verseNumber}';
+
+        try {
+          await _notifications.zonedSchedule(
+            notificationId,
+            _notificationTitleForHour(hour),
+            notificationBody,
+            scheduledTime,
+            _notificationDetails(notificationBody),
+            androidScheduleMode: scheduleMode,
+            payload: payload,
+          );
+        } on PlatformException catch (error) {
+          // Permission might have been revoked after the initial check.
+          // Retry this and subsequent notifications in inexact mode.
+          if (scheduleMode != AndroidScheduleMode.exactAllowWhileIdle ||
+              error.code != 'exact_alarms_not_permitted') {
+            rethrow;
+          }
+          scheduleMode = AndroidScheduleMode.inexactAllowWhileIdle;
+          print('[NENO LA LEO] Exact alarms denied; using inexact fallback.');
+          await _notifications.zonedSchedule(
+            notificationId,
+            _notificationTitleForHour(hour),
+            notificationBody,
+            scheduledTime,
+            _notificationDetails(notificationBody),
+            androidScheduleMode: scheduleMode,
+            payload: payload,
+          );
+        }
       }
     }
   }
