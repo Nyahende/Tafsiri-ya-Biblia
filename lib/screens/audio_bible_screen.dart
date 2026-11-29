@@ -180,7 +180,7 @@ class _AudioBibleScreenState extends State<AudioBibleScreen> {
                 try {
                   await audioBibleHandler.loadChapter(chapter);
                 } catch (error) {
-                  if (!mounted) return;
+                  if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text(
@@ -365,8 +365,9 @@ class _AudioBibleScreenState extends State<AudioBibleScreen> {
                                     ),
                                   );
                                   if (confirmed != true ||
-                                      !sheetContext.mounted)
+                                      !sheetContext.mounted) {
                                     return;
+                                  }
                                   updateSheet(() => busy = true);
                                   try {
                                     await audioBibleHandler
@@ -495,8 +496,9 @@ class _AudioBibleScreenState extends State<AudioBibleScreen> {
                                           ),
                                         );
                                         if (confirmed != true ||
-                                            !sheetContext.mounted)
+                                            !sheetContext.mounted) {
                                           return;
+                                        }
                                         updateSheet(() => busy = true);
                                         try {
                                           await audioBibleHandler
@@ -852,7 +854,7 @@ class _AudioBibleMiniPlayer extends StatelessWidget {
       builder: (BuildContext context, AsyncSnapshot<MediaItem?> mediaSnapshot) {
         final MediaItem? item = mediaSnapshot.data;
 
-        if (item == null) {
+        if (item == null || !item.id.startsWith('audio|')) {
           return const SizedBox.shrink();
         }
 

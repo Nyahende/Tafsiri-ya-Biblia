@@ -554,7 +554,7 @@ class _FullAudioPlayer extends StatelessWidget {
       builder: (BuildContext context, AsyncSnapshot<MediaItem?> mediaSnapshot) {
         final MediaItem? currentItem = mediaSnapshot.data;
 
-        if (currentItem == null) {
+        if (currentItem == null || !currentItem.id.startsWith('audio|')) {
           return const SizedBox.shrink();
         }
 

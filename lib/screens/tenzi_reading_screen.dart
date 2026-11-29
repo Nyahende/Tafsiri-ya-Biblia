@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'tenzi_audio_panel.dart';
 
 import '../models/tenzi.dart';
 import '../services/tenzi_service.dart';
@@ -193,6 +194,11 @@ class _TenziReadingScreenState extends State<TenziReadingScreen> {
 
                   children: [
                     _buildHymnHeader(),
+                    const SizedBox(height: 16),
+                    TenziAudioPanel(
+                      key: ValueKey(_currentHymn.number),
+                      hymn: _currentHymn,
+                    ),
 
                     const SizedBox(height: 20),
 
