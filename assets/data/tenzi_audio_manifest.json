@@ -1,0 +1,739 @@
+{
+  "schemaVersion": 1,
+  "audioVersion": "v1",
+  "language": "sw",
+  "format": "mp3",
+  "expectedHymns": 161,
+  "availableHymns": 104,
+  "totalBytes": 894093192,
+  "hymns": [
+    {
+      "number": 1,
+      "path": "v1/sw/tenzi/001.mp3",
+      "bytes": 8643597,
+      "sha256": "32393aa855840b6061dbd3117cd8bbc2772859d9523ebc9dcf8dffc3f56c135b",
+      "durationMs": 299862
+    },
+    {
+      "number": 2,
+      "path": "v1/sw/tenzi/002.mp3",
+      "bytes": 4878381,
+      "sha256": "46168d1beb7fbc4bd2a6c81bb97912147613ef15d94d4ca410f7ddaccb01872a",
+      "durationMs": 163435
+    },
+    {
+      "number": 3,
+      "path": "v1/sw/tenzi/003.mp3",
+      "bytes": 13756461,
+      "sha256": "3a246655e45f2e13f881341dc4628b2a4e633962e225f640472ffede4a8dc6e2",
+      "durationMs": 434645
+    },
+    {
+      "number": 4,
+      "path": "v1/sw/tenzi/004.mp3",
+      "bytes": 9576141,
+      "sha256": "e827a8af342d6d72dcb1fad4fc141b9c9435b597a41be2aa970457b9736c914b",
+      "durationMs": 332501
+    },
+    {
+      "number": 5,
+      "path": "v1/sw/tenzi/005.mp3",
+      "bytes": 10757229,
+      "sha256": "682a8ca82bd0fe6ba5b1cf1b0e35b5d316b327e26e547823d2182fe5e1843c40",
+      "durationMs": 372924
+    },
+    {
+      "number": 6,
+      "path": "v1/sw/tenzi/006.mp3",
+      "bytes": 3235941,
+      "sha256": "d741174767479e88f56fac4d383a51f58a2e5d6f7edee79300cb845f5508f771",
+      "durationMs": 110016
+    },
+    {
+      "number": 7,
+      "path": "v1/sw/tenzi/007.mp3",
+      "bytes": 14314365,
+      "sha256": "80797199f8d21f48cead897c78551831b6fc4344ea2452bd59bcf9ffa079466d",
+      "durationMs": 510595
+    },
+    {
+      "number": 8,
+      "path": "v1/sw/tenzi/008.mp3",
+      "bytes": 3926757,
+      "sha256": "46a8b490c9ddd58d14f3865d230ffb5255f005dc4f33c8f01ede4104ccfdfe1e",
+      "durationMs": 141038
+    },
+    {
+      "number": 9,
+      "path": "v1/sw/tenzi/009.mp3",
+      "bytes": 7357557,
+      "sha256": "b2c3062526fa7bd54861b1b2be9e8c4d9cf2c5d474b01691c89b84c34b5e048a",
+      "durationMs": 266855
+    },
+    {
+      "number": 10,
+      "path": "v1/sw/tenzi/010.mp3",
+      "bytes": 9299661,
+      "sha256": "44964bc586690bd98d1e02e6a8b7f1135a5492f1b9514ba793becf42e5b99e38",
+      "durationMs": 334205
+    },
+    {
+      "number": 11,
+      "path": "v1/sw/tenzi/011.mp3",
+      "bytes": 6646125,
+      "sha256": "1b9a574b5d9e651ed2b16f33e311ae0b546fbafbc62cac1cb487e7c0a656dd66",
+      "durationMs": 229680
+    },
+    {
+      "number": 12,
+      "path": "v1/sw/tenzi/012.mp3",
+      "bytes": 9551373,
+      "sha256": "203f47478ba26d2a24647553c29756bba7934a61ea1b75250990fed932bb56f9",
+      "durationMs": 312725
+    },
+    {
+      "number": 13,
+      "path": "v1/sw/tenzi/013.mp3",
+      "bytes": 9642381,
+      "sha256": "d4f5fb52d64f458e5fa572eac5c4c74e20e174d47bd6e79c0c01de129aa0ecd9",
+      "durationMs": 318656
+    },
+    {
+      "number": 14,
+      "path": "v1/sw/tenzi/014.mp3",
+      "bytes": 6357501,
+      "sha256": "56bd52192ddfd9e344e1adcf03747424d934b509cc15ef2de1bd7caf69723745",
+      "durationMs": 221803
+    },
+    {
+      "number": 15,
+      "path": "v1/sw/tenzi/015.mp3",
+      "bytes": 7685277,
+      "sha256": "7db4fdbc34096d86f828bbe9222132f768c28bb3e92f5445e52ffef064eaecf4",
+      "durationMs": 274880
+    },
+    {
+      "number": 16,
+      "path": "v1/sw/tenzi/016.mp3",
+      "bytes": 10834557,
+      "sha256": "942930daac3e9f3bb9f07c0e02b140aa95c9ec113e605e37f0fa7197639f7669",
+      "durationMs": 361604
+    },
+    {
+      "number": 17,
+      "path": "v1/sw/tenzi/017.mp3",
+      "bytes": 4828725,
+      "sha256": "f986639a4a03278463e7f6410e2762fc62ab8ae3f0a609b18eb8f26960c33b00",
+      "durationMs": 184981
+    },
+    {
+      "number": 18,
+      "path": "v1/sw/tenzi/018.mp3",
+      "bytes": 10305885,
+      "sha256": "4600a0d27f1e96e384409654d7d36dd50b14579ed735837497df6fd0f1d20c08",
+      "durationMs": 339755
+    },
+    {
+      "number": 19,
+      "path": "v1/sw/tenzi/019.mp3",
+      "bytes": 9683181,
+      "sha256": "602bc59a4eb683c7f97c8b9b29eed620aa09634ded0cad94d1a5433ebeb30d18",
+      "durationMs": 312982
+    },
+    {
+      "number": 20,
+      "path": "v1/sw/tenzi/020.mp3",
+      "bytes": 8218917,
+      "sha256": "62f785cd779062c45042130611256fa5353ecedadaa94eddafdc9c7737672062",
+      "durationMs": 267989
+    },
+    {
+      "number": 21,
+      "path": "v1/sw/tenzi/021.mp3",
+      "bytes": 6542997,
+      "sha256": "9411674aa50a0190a3145564bae6ecd247d58a0b1cf00824f17b78fb6fcee053",
+      "durationMs": 228331
+    },
+    {
+      "number": 22,
+      "path": "v1/sw/tenzi/022.mp3",
+      "bytes": 8247213,
+      "sha256": "e1ae2707fe1a5fec67c3455a1a25422ff4c5ae74df5726b29507f222747f5fe2",
+      "durationMs": 280416
+    },
+    {
+      "number": 23,
+      "path": "v1/sw/tenzi/023.mp3",
+      "bytes": 8800029,
+      "sha256": "ec93d71024d7248a39c10a5d9259c7d557942a3626420e8a938f66bdb363ceee",
+      "durationMs": 322072
+    },
+    {
+      "number": 24,
+      "path": "v1/sw/tenzi/024.mp3",
+      "bytes": 7296141,
+      "sha256": "61d9fefb685fa9d7e9f12723467cd84f7b346713e37c3c33ef3d821e8b51ed47",
+      "durationMs": 253248
+    },
+    {
+      "number": 25,
+      "path": "v1/sw/tenzi/025.mp3",
+      "bytes": 8683509,
+      "sha256": "7b003870d09a4b7b29eea2f8674bc888093e5e8435c809e806487ffee17c5ba8",
+      "durationMs": 300002
+    },
+    {
+      "number": 26,
+      "path": "v1/sw/tenzi/026.mp3",
+      "bytes": 9958677,
+      "sha256": "574638dc72de51baac9da1c0fc4d8ed75c35e125aa174245f1a313e0507ea106",
+      "durationMs": 334402
+    },
+    {
+      "number": 27,
+      "path": "v1/sw/tenzi/027.mp3",
+      "bytes": 11676501,
+      "sha256": "d9cc31450dfa780b80629673c6b0ebc0a778414e755c0fc91207752d52f0dde2",
+      "durationMs": 391744
+    },
+    {
+      "number": 28,
+      "path": "v1/sw/tenzi/028.mp3",
+      "bytes": 5160405,
+      "sha256": "3562d00d9d99dfdda0bd4bc31eb7a46addf6d26d034e4f3bce370556c98f0293",
+      "durationMs": 184405
+    },
+    {
+      "number": 29,
+      "path": "v1/sw/tenzi/029.mp3",
+      "bytes": 9359877,
+      "sha256": "0acf4dc105d28114b22845c3cf26b444ff522619db9edb9539e9bd35baff491c",
+      "durationMs": 314800
+    },
+    {
+      "number": 30,
+      "path": "v1/sw/tenzi/030.mp3",
+      "bytes": 6264069,
+      "sha256": "1a942ea23e9a78ec1c5d07611e44b697dbe3b540d063d634a3ea85e1cb857467",
+      "durationMs": 229111
+    },
+    {
+      "number": 32,
+      "path": "v1/sw/tenzi/032.mp3",
+      "bytes": 8648517,
+      "sha256": "fbb4e1a80c06e372ff828fdfb08da912eccfe4e1770dd789cb0bda6c83204e6f",
+      "durationMs": 288888
+    },
+    {
+      "number": 33,
+      "path": "v1/sw/tenzi/033.mp3",
+      "bytes": 5884989,
+      "sha256": "312e89b5e42fd0e555a6acee3c44e4449bb51c5cd7b5786fd612adae82c250d7",
+      "durationMs": 192168
+    },
+    {
+      "number": 34,
+      "path": "v1/sw/tenzi/034.mp3",
+      "bytes": 8783325,
+      "sha256": "0eadfa6b0d18a84f130dcdaa902962649e8af0cd19d773fa13f776dbd106ebfd",
+      "durationMs": 275760
+    },
+    {
+      "number": 36,
+      "path": "v1/sw/tenzi/036.mp3",
+      "bytes": 5452893,
+      "sha256": "6753cf9b682c57b1c22136eb3177135cd0fda0e3504ea7eb789c1c354a2318da",
+      "durationMs": 180873
+    },
+    {
+      "number": 37,
+      "path": "v1/sw/tenzi/037.mp3",
+      "bytes": 7916493,
+      "sha256": "e318c3e53a69ac4448b66b627f179116b656471cd12f6d3569d2208bf5cd1dd8",
+      "durationMs": 265497
+    },
+    {
+      "number": 38,
+      "path": "v1/sw/tenzi/038.mp3",
+      "bytes": 7646133,
+      "sha256": "ef1c8e2103679d0f9e58c2076cdc982fadad47dce7c1d24531887cf343ea8b46",
+      "durationMs": 251147
+    },
+    {
+      "number": 40,
+      "path": "v1/sw/tenzi/040.mp3",
+      "bytes": 13673325,
+      "sha256": "d78ae82a2e53bed3e0f786e79224d796f2ecb62ad6bd9f1923000fa527170ee2",
+      "durationMs": 455381
+    },
+    {
+      "number": 41,
+      "path": "v1/sw/tenzi/041.mp3",
+      "bytes": 6871821,
+      "sha256": "8d5aa4e786a1963e614dd0648608dc193db8d3c374d20fb3737e73541f06dd24",
+      "durationMs": 208128
+    },
+    {
+      "number": 42,
+      "path": "v1/sw/tenzi/042.mp3",
+      "bytes": 5326797,
+      "sha256": "c4cb4290b570d6a214024d8783bfbfe868beffdfb6f4a8223761cde7f2d1ba0f",
+      "durationMs": 179769
+    },
+    {
+      "number": 43,
+      "path": "v1/sw/tenzi/043.mp3",
+      "bytes": 6306525,
+      "sha256": "641992e795dfefc4c3a630d5b4a05aa387d82374cb910622f93d2acac11a5cf4",
+      "durationMs": 221100
+    },
+    {
+      "number": 45,
+      "path": "v1/sw/tenzi/045.mp3",
+      "bytes": 9251325,
+      "sha256": "641b6491646301c049d2cb7cd687ed2cd8afa215ab67dada6c29c9783f05985c",
+      "durationMs": 320533
+    },
+    {
+      "number": 46,
+      "path": "v1/sw/tenzi/046.mp3",
+      "bytes": 5745069,
+      "sha256": "32b9c5c6bc66d475ee511adab679dfc0b443c4fd3df6b3761bfee6dce34424b2",
+      "durationMs": 199854
+    },
+    {
+      "number": 47,
+      "path": "v1/sw/tenzi/047.mp3",
+      "bytes": 8014269,
+      "sha256": "b0f834a10aec5bb8f9d2b20735f77cea8130200b6a63de209270ccb6e180ef06",
+      "durationMs": 288160
+    },
+    {
+      "number": 48,
+      "path": "v1/sw/tenzi/048.mp3",
+      "bytes": 5623941,
+      "sha256": "4fcde17c3626db19e33109accc343c4a6d6f70d4814527603ce99345a593f94e",
+      "durationMs": 199227
+    },
+    {
+      "number": 49,
+      "path": "v1/sw/tenzi/049.mp3",
+      "bytes": 7665333,
+      "sha256": "162fda35625fd765fb88bd9eeb6558509baac8ba4bec4c1ce7325cb56376e4bd",
+      "durationMs": 270234
+    },
+    {
+      "number": 50,
+      "path": "v1/sw/tenzi/050.mp3",
+      "bytes": 7269669,
+      "sha256": "a3d04600c2c57c8f3e7efa1eb3ba3086a92e5561059f28c114bf33981d9b54db",
+      "durationMs": 261013
+    },
+    {
+      "number": 52,
+      "path": "v1/sw/tenzi/052.mp3",
+      "bytes": 9027741,
+      "sha256": "04e9a152e178b030c86e075507869baffd0529470e41637d58b19a8ef9a87363",
+      "durationMs": 314120
+    },
+    {
+      "number": 55,
+      "path": "v1/sw/tenzi/055.mp3",
+      "bytes": 11793453,
+      "sha256": "9de070cd326c1f84d626e8842ba574c924e2f352c547eab9d3739e6b0a4c9aba",
+      "durationMs": 403702
+    },
+    {
+      "number": 56,
+      "path": "v1/sw/tenzi/056.mp3",
+      "bytes": 13856637,
+      "sha256": "56278384ad99059a1f24e4b9324d59d5980adf0d0e033e0ccfd407fc508548b6",
+      "durationMs": 472178
+    },
+    {
+      "number": 57,
+      "path": "v1/sw/tenzi/057.mp3",
+      "bytes": 6357333,
+      "sha256": "173bde982af58b949cb55c40f055f7935db65588bc629fe111cbb4e89991e82b",
+      "durationMs": 218268
+    },
+    {
+      "number": 58,
+      "path": "v1/sw/tenzi/058.mp3",
+      "bytes": 8300301,
+      "sha256": "a701011dd343a893701dadfa0a0e8bb229f8e67fbf16bc033771ffcb44353dfa",
+      "durationMs": 346999
+    },
+    {
+      "number": 59,
+      "path": "v1/sw/tenzi/059.mp3",
+      "bytes": 9728157,
+      "sha256": "4c5c3ecbee7c636ab34684d51f08c0c82d19823bd8d0a8525ac4072dbf9c8f29",
+      "durationMs": 315908
+    },
+    {
+      "number": 61,
+      "path": "v1/sw/tenzi/061.mp3",
+      "bytes": 13130445,
+      "sha256": "72964221e4ecfe8dc4c0dd2dd9f824be88ad7e1725290a6495d8c94e80e08229",
+      "durationMs": 419093
+    },
+    {
+      "number": 63,
+      "path": "v1/sw/tenzi/063.mp3",
+      "bytes": 11055021,
+      "sha256": "b85bc1a823e58965847bc49ab09ed467d83073ce4c264fa6d2b5454325f379a6",
+      "durationMs": 369940
+    },
+    {
+      "number": 66,
+      "path": "v1/sw/tenzi/066.mp3",
+      "bytes": 5843853,
+      "sha256": "049a9c485c8a43f53a55b556df99ff1c152ef7a71ff753942905ba5bc669af3e",
+      "durationMs": 188627
+    },
+    {
+      "number": 67,
+      "path": "v1/sw/tenzi/067.mp3",
+      "bytes": 7442829,
+      "sha256": "0f6a5e339e1034e63568faebf23a3ed82d208d5fca86937739d83cea576ad746",
+      "durationMs": 274483
+    },
+    {
+      "number": 68,
+      "path": "v1/sw/tenzi/068.mp3",
+      "bytes": 3981165,
+      "sha256": "b966fb13d83cda854d9c462460ec5ff29ffa826fb06150dad5a0de0cd6bf10bc",
+      "durationMs": 133781
+    },
+    {
+      "number": 69,
+      "path": "v1/sw/tenzi/069.mp3",
+      "bytes": 4163637,
+      "sha256": "1bd5c999b3b29bd6aa993ab8254d425bb290b7e3c26fd92e4d676db37d7fa6d4",
+      "durationMs": 156804
+    },
+    {
+      "number": 71,
+      "path": "v1/sw/tenzi/071.mp3",
+      "bytes": 7717245,
+      "sha256": "148322f88f80acc58525fab4bc54a007ff2104c96ff63cffef7e4715d5e33be9",
+      "durationMs": 253739
+    },
+    {
+      "number": 73,
+      "path": "v1/sw/tenzi/073.mp3",
+      "bytes": 10426125,
+      "sha256": "073c4ab6e6fd2c63d1c038be133860955220df5667e1f5672867c0e2a7f7dc3e",
+      "durationMs": 421907
+    },
+    {
+      "number": 74,
+      "path": "v1/sw/tenzi/074.mp3",
+      "bytes": 8882205,
+      "sha256": "0f9ca4ec8cebfac3c8f59efef959ba0bd582bf45ce7d8a5e1c2fd75593e3c721",
+      "durationMs": 304280
+    },
+    {
+      "number": 75,
+      "path": "v1/sw/tenzi/075.mp3",
+      "bytes": 6591261,
+      "sha256": "a3cf04552c0d98d203acc8a7434ed02867d90127bcbe530968561e45a9d20ec4",
+      "durationMs": 220608
+    },
+    {
+      "number": 76,
+      "path": "v1/sw/tenzi/076.mp3",
+      "bytes": 7086861,
+      "sha256": "1dce9f96d2897d73c7da06fcd398d52b5791a2ccba59d446470290c7c0a77083",
+      "durationMs": 240327
+    },
+    {
+      "number": 77,
+      "path": "v1/sw/tenzi/077.mp3",
+      "bytes": 11441805,
+      "sha256": "e9d2274c7564c7e0947085e8e7c92e4fdc1bbdd0ea81d3acc13cb5e65804c225",
+      "durationMs": 348757
+    },
+    {
+      "number": 78,
+      "path": "v1/sw/tenzi/078.mp3",
+      "bytes": 11523021,
+      "sha256": "aaa77ff9e71bf7a7c717de18a23c2c9128cfa98ba47e30222f358c73099524b9",
+      "durationMs": 366782
+    },
+    {
+      "number": 80,
+      "path": "v1/sw/tenzi/080.mp3",
+      "bytes": 8937549,
+      "sha256": "8dd1cd2e2ba35c7667a3da3650b02b2f4be83000d147d82d6493332fe0f35bc5",
+      "durationMs": 295660
+    },
+    {
+      "number": 82,
+      "path": "v1/sw/tenzi/082.mp3",
+      "bytes": 9338541,
+      "sha256": "f5b9015586f4cc619ab16ff1378f5d1773aeef235df92fbb8b12fda24f8ebbaa",
+      "durationMs": 337502
+    },
+    {
+      "number": 86,
+      "path": "v1/sw/tenzi/086.mp3",
+      "bytes": 10333965,
+      "sha256": "0d38610bf084e71f97b0a6f49819122177461ee586c6bc61ced60225a4a43483",
+      "durationMs": 375931
+    },
+    {
+      "number": 87,
+      "path": "v1/sw/tenzi/087.mp3",
+      "bytes": 4243149,
+      "sha256": "b07ea46792de94055f422f0dabcbfb470fc9a9d49e302503375a8365881d6453",
+      "durationMs": 159808
+    },
+    {
+      "number": 88,
+      "path": "v1/sw/tenzi/088.mp3",
+      "bytes": 5857629,
+      "sha256": "1e2192650b3815b645d095b6f08e81ee779fe5c528fde682071022f3b8cdac2f",
+      "durationMs": 190589
+    },
+    {
+      "number": 89,
+      "path": "v1/sw/tenzi/089.mp3",
+      "bytes": 6098829,
+      "sha256": "bc210edc047df2d063546fdba6d9b54298676f7ce8c71742517c63bdd6ff357f",
+      "durationMs": 201216
+    },
+    {
+      "number": 90,
+      "path": "v1/sw/tenzi/090.mp3",
+      "bytes": 12765501,
+      "sha256": "eb79523d49e313bd877766b975413adafefe78068edbeac1fdde0533ce93e2f2",
+      "durationMs": 422928
+    },
+    {
+      "number": 92,
+      "path": "v1/sw/tenzi/092.mp3",
+      "bytes": 15412365,
+      "sha256": "322866972b5e8e73bb4078bb0bcd3722ff1ee44dea978829b71720595b9e3867",
+      "durationMs": 530448
+    },
+    {
+      "number": 95,
+      "path": "v1/sw/tenzi/095.mp3",
+      "bytes": 8151213,
+      "sha256": "2b607173d5936b4a69399c11cc2843eca4b621037a2f816ef6b2cdd94ef95121",
+      "durationMs": 271047
+    },
+    {
+      "number": 97,
+      "path": "v1/sw/tenzi/097.mp3",
+      "bytes": 6595053,
+      "sha256": "e5c60134282194ee867f17817d2f2c5951a65ed0e54778c160d574627673646d",
+      "durationMs": 209978
+    },
+    {
+      "number": 99,
+      "path": "v1/sw/tenzi/099.mp3",
+      "bytes": 15470013,
+      "sha256": "6e345107ae96d64310d63e9d0f59feb6641ed571e4f3445fc94821b6b745a329",
+      "durationMs": 513416
+    },
+    {
+      "number": 100,
+      "path": "v1/sw/tenzi/100.mp3",
+      "bytes": 7816509,
+      "sha256": "a0b043ec33d441acbc211ffcc72bc8a75c784de2ee875d75ce1f65d802deef6e",
+      "durationMs": 257045
+    },
+    {
+      "number": 101,
+      "path": "v1/sw/tenzi/101.mp3",
+      "bytes": 10394157,
+      "sha256": "9c1f4b918f0390f50157cb10a41ad00d7a022f3c4c13a2a8d00b06d924b90ac0",
+      "durationMs": 343560
+    },
+    {
+      "number": 102,
+      "path": "v1/sw/tenzi/102.mp3",
+      "bytes": 9722877,
+      "sha256": "c94f06ee97bd01c0a17879cf13407b1606ecbf332485983723dc1793b69da864",
+      "durationMs": 339870
+    },
+    {
+      "number": 103,
+      "path": "v1/sw/tenzi/103.mp3",
+      "bytes": 4263645,
+      "sha256": "0088c596774141ad023e7b92e4214e7ad85b07a2d278706c3b9c77271fdcce97",
+      "durationMs": 142229
+    },
+    {
+      "number": 104,
+      "path": "v1/sw/tenzi/104.mp3",
+      "bytes": 9977085,
+      "sha256": "9beaa8ad12f00fca841f87dadc87c120d5343f0bb13343e90acd07ddf8e45442",
+      "durationMs": 349739
+    },
+    {
+      "number": 106,
+      "path": "v1/sw/tenzi/106.mp3",
+      "bytes": 8607501,
+      "sha256": "3eae34f9f13d2aca902302fb1d5fd55631735b56f7e234bf349afa2ff14b6038",
+      "durationMs": 294824
+    },
+    {
+      "number": 110,
+      "path": "v1/sw/tenzi/110.mp3",
+      "bytes": 5943021,
+      "sha256": "2d46b12ae102d0a3c3611510cebadd42ef59ab26b77fa7e2f2b1552c62a908b8",
+      "durationMs": 194548
+    },
+    {
+      "number": 114,
+      "path": "v1/sw/tenzi/114.mp3",
+      "bytes": 14548125,
+      "sha256": "76f3bf96cdbaed0555e96985af065dd091d8d055ef57729675d136d6e04a0667",
+      "durationMs": 483242
+    },
+    {
+      "number": 116,
+      "path": "v1/sw/tenzi/116.mp3",
+      "bytes": 8592381,
+      "sha256": "040e0535eaf7bc3bcfba463deef4aebccffee9c520cf1c578f0b3ab70b331bfd",
+      "durationMs": 333044
+    },
+    {
+      "number": 117,
+      "path": "v1/sw/tenzi/117.mp3",
+      "bytes": 7223421,
+      "sha256": "b46c71721fd51d1d738a5e7ecb1d0501b12efbd37eef98cdf72503546e916af0",
+      "durationMs": 239003
+    },
+    {
+      "number": 118,
+      "path": "v1/sw/tenzi/118.mp3",
+      "bytes": 14294253,
+      "sha256": "fbb479512f1458aa3a89d5751c03a3b5ce3eea8070a0db7c5360d3d43a0f8090",
+      "durationMs": 465643
+    },
+    {
+      "number": 121,
+      "path": "v1/sw/tenzi/121.mp3",
+      "bytes": 6972213,
+      "sha256": "1d0a2360fa03f686570a21271ef21c43088dff0e44148a26481fa126bd0cec9e",
+      "durationMs": 232803
+    },
+    {
+      "number": 123,
+      "path": "v1/sw/tenzi/123.mp3",
+      "bytes": 5849517,
+      "sha256": "60ee26d84bca329af336ec98629c67dec509a0e30ede7790a8a53e5ef4396c09",
+      "durationMs": 206774
+    },
+    {
+      "number": 125,
+      "path": "v1/sw/tenzi/125.mp3",
+      "bytes": 8438637,
+      "sha256": "f21d2df554af46b10b536bf783fe49667451dbcf588f3250e1dfdb1c16e17853",
+      "durationMs": 303467
+    },
+    {
+      "number": 129,
+      "path": "v1/sw/tenzi/129.mp3",
+      "bytes": 9196725,
+      "sha256": "0aa99e838a80cfd2e5310dbbae831b0bdb1d61a2eafaccc480c2f98664b5840b",
+      "durationMs": 297935
+    },
+    {
+      "number": 130,
+      "path": "v1/sw/tenzi/130.mp3",
+      "bytes": 10718685,
+      "sha256": "71980d1afb385ec8c3217bde9014ef296a6a7f2449920da43caff61dfaf84de2",
+      "durationMs": 373423
+    },
+    {
+      "number": 132,
+      "path": "v1/sw/tenzi/132.mp3",
+      "bytes": 5797797,
+      "sha256": "9999805e1ff74f86ba3440031b58ec47646f13007414216ca6c4ddb76b753df4",
+      "durationMs": 192888
+    },
+    {
+      "number": 134,
+      "path": "v1/sw/tenzi/134.mp3",
+      "bytes": 10520781,
+      "sha256": "0e7ab75fab00a84af1112fbfb4c1f460b49fe9a1299e2fb3049a381bc851d0b0",
+      "durationMs": 320661
+    },
+    {
+      "number": 135,
+      "path": "v1/sw/tenzi/135.mp3",
+      "bytes": 7973709,
+      "sha256": "6b8e9b655102e6c84f4033e0c66bf57a171b1fca6e7637059db627eab5367806",
+      "durationMs": 260899
+    },
+    {
+      "number": 139,
+      "path": "v1/sw/tenzi/139.mp3",
+      "bytes": 9210213,
+      "sha256": "a709045b9564e7cc4914d594a21477ef3337be66a696b7cdddd2c62b5911b51c",
+      "durationMs": 289030
+    },
+    {
+      "number": 140,
+      "path": "v1/sw/tenzi/140.mp3",
+      "bytes": 14428653,
+      "sha256": "4319c2b538736b12f0de3a5df4e3e648aacfed993fe33dfa60efd47a5e645ce8",
+      "durationMs": 473548
+    },
+    {
+      "number": 144,
+      "path": "v1/sw/tenzi/144.mp3",
+      "bytes": 10351629,
+      "sha256": "9cb926db6e58042a3a87bb9b94d0cc16d8350b1413b7976f1d7635a0c19a45db",
+      "durationMs": 368280
+    },
+    {
+      "number": 150,
+      "path": "v1/sw/tenzi/150.mp3",
+      "bytes": 10184349,
+      "sha256": "a825e48f8e1ecf4e4a7b6ecc0dad9e715e0eabe0352a06563079d44d0913fe7d",
+      "durationMs": 330014
+    },
+    {
+      "number": 151,
+      "path": "v1/sw/tenzi/151.mp3",
+      "bytes": 7906989,
+      "sha256": "53bfadbe9bf45a5c34c0ebeca344b7a250e3c1f0a90ff5d3989538c083b8cc77",
+      "durationMs": 267053
+    },
+    {
+      "number": 152,
+      "path": "v1/sw/tenzi/152.mp3",
+      "bytes": 7943349,
+      "sha256": "840fa8e83090d5d714b64abc6647b8033b4c7366992ef97a448d3bb686a95b27",
+      "durationMs": 270315
+    },
+    {
+      "number": 155,
+      "path": "v1/sw/tenzi/155.mp3",
+      "bytes": 8648109,
+      "sha256": "71f8c7fb7f42cc4ac7de2e1771841ebf6c28521cd1c7d1e93c2fa1a9a62161fb",
+      "durationMs": 275400
+    },
+    {
+      "number": 156,
+      "path": "v1/sw/tenzi/156.mp3",
+      "bytes": 6560013,
+      "sha256": "8dcc1da332d5774c6759f8bbc5cffc3fbecdec85a31ec5171e870e602e494864",
+      "durationMs": 284653
+    },
+    {
+      "number": 157,
+      "path": "v1/sw/tenzi/157.mp3",
+      "bytes": 8886093,
+      "sha256": "be6e95b9df9ec7b6bde07d3ed6391520db435c06efc6130beae44ae57a376394",
+      "durationMs": 333857
+    }
+  ]
+}

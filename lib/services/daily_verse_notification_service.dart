@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/services.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -336,13 +337,13 @@ class DailyVerseNotificationService {
       exactAlarmsAllowed =
           await androidPlugin?.canScheduleExactNotifications() ?? false;
     } on PlatformException catch (error) {
-      print('[NENO LA LEO] Exact-alarm check failed: ${error.code}');
+      debugPrint('[NENO LA LEO] Exact-alarm check failed: ${error.code}');
     }
 
     AndroidScheduleMode scheduleMode = exactAlarmsAllowed
         ? AndroidScheduleMode.exactAllowWhileIdle
         : AndroidScheduleMode.inexactAllowWhileIdle;
-    print('[NENO LA LEO] Scheduling mode: $scheduleMode');
+    debugPrint('[NENO LA LEO] Scheduling mode: $scheduleMode');
 
     final DateTime now = DateTime.now();
     const List<int> notificationHours = <int>[7, 19];
@@ -398,7 +399,9 @@ class DailyVerseNotificationService {
             rethrow;
           }
           scheduleMode = AndroidScheduleMode.inexactAllowWhileIdle;
-          print('[NENO LA LEO] Exact alarms denied; using inexact fallback.');
+          debugPrint(
+            '[NENO LA LEO] Exact alarms denied; using inexact fallback.',
+          );
           await _notifications.zonedSchedule(
             notificationId,
             _notificationTitleForHour(hour),

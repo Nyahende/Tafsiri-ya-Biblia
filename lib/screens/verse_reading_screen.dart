@@ -794,6 +794,8 @@ class _VerseReadingScreenState extends State<VerseReadingScreen> {
     }
   }
 
+  // Retained for future translation notes access.
+  // ignore: unused_element
   void _openTranslationNotes() {
     final verse = _selectedVerse;
 

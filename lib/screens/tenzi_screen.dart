@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../models/tenzi.dart';
 import '../services/tenzi_service.dart';
+import '../services/audio_bible_service.dart';
+import '../services/tenzi_audio_catalog.dart';
+import '../services/tenzi_audio_download_service.dart';
 import 'tenzi_reading_screen.dart';
 
 class TenziScreen extends StatefulWidget {
@@ -26,6 +29,71 @@ class _TenziScreenState extends State<TenziScreen> {
   List<Tenzi> _allTenzi = [];
   List<Tenzi> _filteredTenzi = [];
 
+  final _catalog = TenziAudioCatalog.instance;
+  final _downloads = TenziAudioDownloadService.instance;
+  bool _offlineOnly = false;
+  bool _audioReady = false;
+
+  Future<void> _loadAudio() async {
+    try {
+      await _downloads.initialize();
+      if (mounted) setState(() => _audioReady = true);
+    } catch (error) {
+      debugPrint('Tenzi audio initialization failed: $error');
+    }
+  }
+
+  Future<void> _showHistory() async {
+    try {
+      final numbers = await audioBibleHandler.getHymnHistory();
+      final entries = <Tenzi>[];
+      for (final number in numbers) {
+        final hymn = await TenziService.getTenziByNumber(number);
+        if (hymn != null) entries.add(hymn);
+      }
+      if (!mounted) return;
+      await showModalBottomSheet<void>(
+        context: context,
+        builder: (sheetContext) => SafeArea(
+          child: Column(
+            children: [
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Text(
+                  'Historia ya Usikilizaji',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+              ),
+              Expanded(
+                child: entries.isEmpty
+                    ? const Center(
+                        child: Text('Hakuna historia ya usikilizaji.'),
+                      )
+                    : ListView.builder(
+                        itemCount: entries.length,
+                        itemBuilder: (context, index) => ListTile(
+                          leading: const Icon(Icons.history_rounded),
+                          title: Text(entries[index].title),
+                          subtitle: Text(entries[index].reference),
+                          onTap: () {
+                            Navigator.pop(sheetContext);
+                            _openTenzi(entries[index]);
+                          },
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Imeshindikana kupakia historia.')),
+      );
+    }
+  }
+
   bool _isLoading = true;
   bool _isSearching = false;
 
@@ -36,6 +104,7 @@ class _TenziScreenState extends State<TenziScreen> {
     super.initState();
 
     _loadTenzi();
+    _loadAudio();
   }
 
   @override
@@ -143,6 +212,13 @@ class _TenziScreenState extends State<TenziScreen> {
           icon: const Icon(Icons.arrow_back_rounded, color: primaryBrown),
         ),
 
+        actions: [
+          IconButton(
+            tooltip: 'Historia ya Usikilizaji',
+            onPressed: _showHistory,
+            icon: const Icon(Icons.history_rounded, color: primaryBrown),
+          ),
+        ],
         titleSpacing: 0,
 
         title: const Row(
@@ -167,7 +243,19 @@ class _TenziScreenState extends State<TenziScreen> {
           children: [
             _buildTopSection(),
 
-            Expanded(child: _buildBody()),
+            if (_audioReady)
+              SwitchListTile.adaptive(
+                dense: true,
+                title: const Text('Zilizopakuliwa tu'),
+                value: _offlineOnly,
+                onChanged: (value) => setState(() => _offlineOnly = value),
+              ),
+            Expanded(
+              child: AnimatedBuilder(
+                animation: _downloads,
+                builder: (context, _) => _buildBody(),
+              ),
+            ),
           ],
         ),
       ),
@@ -380,7 +468,18 @@ class _TenziScreenState extends State<TenziScreen> {
       return _buildErrorState();
     }
 
-    if (_filteredTenzi.isEmpty) {
+    final visible = _offlineOnly
+        ? _filteredTenzi.where((hymn) {
+            final track = _catalog.findTrack(hymn.number);
+            return track != null && _downloads.isDownloaded(track);
+          }).toList()
+        : _filteredTenzi;
+    if (_offlineOnly && visible.isEmpty) {
+      return const Center(
+        child: Text('Hakuna tenzi zilizopakuliwa zinazolingana.'),
+      );
+    }
+    if (visible.isEmpty) {
       return _buildEmptyState();
     }
 
@@ -400,12 +499,12 @@ class _TenziScreenState extends State<TenziScreen> {
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 30),
 
-        itemCount: _filteredTenzi.length,
+        itemCount: visible.length,
 
         separatorBuilder: (_, __) => const SizedBox(height: 11),
 
         itemBuilder: (context, index) {
-          final Tenzi hymn = _filteredTenzi[index];
+          final Tenzi hymn = visible[index];
 
           return _buildTenziCard(hymn);
         },
@@ -414,6 +513,7 @@ class _TenziScreenState extends State<TenziScreen> {
   }
 
   Widget _buildTenziCard(Tenzi hymn) {
+    final track = _audioReady ? _catalog.findTrack(hymn.number) : null;
     return Material(
       color: Colors.transparent,
 
@@ -503,6 +603,16 @@ class _TenziScreenState extends State<TenziScreen> {
 
               const SizedBox(width: 8),
 
+              if (track != null) ...[
+                Icon(
+                  _downloads.isDownloaded(track)
+                      ? Icons.offline_pin_rounded
+                      : Icons.headphones_rounded,
+                  color: _downloads.isDownloaded(track) ? Colors.green : gold,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+              ],
               const Icon(
                 Icons.arrow_forward_ios_rounded,
                 color: gold,

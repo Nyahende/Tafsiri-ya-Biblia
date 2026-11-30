@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:audio_service/audio_service.dart';
@@ -6,8 +7,14 @@ import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart' as just_audio;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/audio_content_type.dart';
+import '../models/tenzi.dart';
 import 'audio_bible_catalog.dart';
 import 'audio_bible_download_service.dart';
+import 'tenzi_audio_catalog.dart';
+import 'tenzi_audio_download_service.dart';
+import 'tenzi_audio_media_item.dart';
+import 'tenzi_service.dart';
 
 late final AudioBibleHandler audioBibleHandler;
 
@@ -36,6 +43,8 @@ Future<void> initializeAudioBibleService() async {
 }
 
 enum AudioBiblePlaybackMode { stopAfterChapter, autoNext, repeatChapter }
+
+enum TenziPlaybackMode { stop, next, repeat }
 
 /// Snapshot of the last locally saved listening position.
 class AudioBibleSavedProgress {
@@ -100,7 +109,7 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
 
     // Periodically remember the listening position.
     _player.positionStream.listen((Duration position) {
-      if (!_player.playing || _restoringPosition) {
+      if (!_player.playing || _restoringPosition || _sourceLoading) {
         return;
       }
 
@@ -153,6 +162,99 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
   }
 
   bool _handlingCompletion = false;
+  bool _sourceLoading = false;
+  bool _stopRequested = false;
+  double _hymnSpeed = 1.0;
+  final hymnMode = ValueNotifier<TenziPlaybackMode>(TenziPlaybackMode.stop);
+  Future<void>? _hymnPreferences;
+  static const _hymnSpeedKey = 'tenzi_speed_v1';
+  static const _hymnModeKey = 'tenzi_mode_v1';
+  static const _hymnHistoryKey = 'tenzi_history_v1';
+  Future<void> _hymnSave = Future<void>.value();
+
+  Future<void> initializeHymnPreferences() =>
+      _hymnPreferences ??= _readHymnPreferences();
+
+  Future<void> _readHymnPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    final speed = prefs.getDouble(_hymnSpeedKey) ?? 1.0;
+    if (supportedSpeeds.contains(speed)) _hymnSpeed = speed;
+    final mode = prefs.getString(_hymnModeKey);
+    hymnMode.value = TenziPlaybackMode.values.firstWhere(
+      (value) => value.name == mode,
+      orElse: () => TenziPlaybackMode.stop,
+    );
+  }
+
+  Future<void> setHymnMode(TenziPlaybackMode mode) async {
+    await initializeHymnPreferences();
+    hymnMode.value = mode;
+    _onPlaybackModeChanged();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_hymnModeKey, mode.name);
+  }
+
+  Future<List<int>> getHymnHistory() async {
+    await _hymnSave;
+    final prefs = await SharedPreferences.getInstance();
+    return (prefs.getStringList(_hymnHistoryKey) ?? <String>[])
+        .map(int.tryParse)
+        .whereType<int>()
+        .toList();
+  }
+
+  Future<void> _recordHymn(int number) {
+    _hymnSave = _hymnSave
+        .then((_) async {
+          final prefs = await SharedPreferences.getInstance();
+          final records = prefs.getStringList(_hymnHistoryKey) ?? <String>[];
+          records.remove('$number');
+          records.insert(0, '$number');
+          await prefs.setStringList(_hymnHistoryKey, records.take(20).toList());
+        })
+        .catchError((Object error) {
+          debugPrint('Tenzi history save failed: $error');
+        });
+    return _hymnSave;
+  }
+
+  int? adjacentHymnNumber(int number, {required bool forward}) {
+    final catalog = TenziAudioCatalog.instance;
+    if (!catalog.isLoaded) return null;
+    for (
+      var n = number + (forward ? 1 : -1);
+      n >= 1 && n <= catalog.expectedHymns;
+      n += forward ? 1 : -1
+    ) {
+      if (catalog.hasAudio(n)) return n;
+    }
+    return null;
+  }
+
+  Future<void> _skipHymn({required bool forward}) async {
+    final current = currentHymn;
+    if (current == null || _sourceLoading) return;
+    final number = adjacentHymnNumber(current.number, forward: forward);
+    if (number == null) return;
+    final hymn = await TenziService.getTenziByNumber(number);
+    if (hymn == null ||
+        currentHymn?.number != current.number ||
+        _sourceLoading) {
+      return;
+    }
+    final track = TenziAudioCatalog.instance.findTrack(number);
+    if (track == null) return;
+    final canPlay = await _withSourceLoad(
+      () => _prepareHymn(track, createTenziMediaItem(hymn: hymn, track: track)),
+    );
+    if (canPlay && currentHymn?.number == number) {
+      unawaited(
+        play().catchError((Object error) {
+          debugPrint('Tenzi skip failed: $error');
+        }),
+      );
+    }
+  }
 
   // STEP 1A: Local playback persistence.
   static const String _savedBookKey = 'audio_bible_last_book_id';
@@ -304,14 +406,55 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
     }
   }
 
-  AudioBibleChapter? get currentChapter {
-    final MediaItem? currentItem = mediaItem.value;
+  /// Identifies the content currently associated with the shared player.
+  AudioContentType get currentContentType =>
+      AudioContentType.fromMediaId(mediaItem.value?.id);
 
+  /// Indicates whether the current content is a Bible chapter.
+  bool get isBibleContent =>
+      currentContentType == AudioContentType.bibleChapter;
+
+  /// Indicates whether the current content is a hymn.
+  bool get isHymnContent => currentContentType == AudioContentType.hymn;
+
+  /// Returns the current Bible chapter only when Bible content is loaded.
+  AudioBibleChapter? get currentChapter {
+    if (!isBibleContent) {
+      return null;
+    }
+
+    final currentItem = mediaItem.value;
     if (currentItem == null) {
       return null;
     }
 
     return findAudioBibleChapterByMediaId(currentItem.id);
+  }
+
+  /// Returns the current hymn recording only when hymn content is selected.
+  TenziAudioTrack? get currentHymn {
+    if (!isHymnContent) {
+      return null;
+    }
+
+    final catalog = TenziAudioCatalog.instance;
+    if (!catalog.isLoaded) {
+      return null;
+    }
+
+    final currentItem = mediaItem.value;
+    if (currentItem == null) {
+      return null;
+    }
+
+    return catalog.findByMediaId(currentItem.id);
+  }
+
+  /// Determines whether a specific hymn recording is selected.
+  bool isHymnLoaded(TenziAudioTrack track) {
+    return !_sourceLoading &&
+        isHymnContent &&
+        mediaItem.value?.id == track.mediaId;
   }
 
   bool get hasPreviousChapter {
@@ -359,8 +502,9 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
             // Keep Step 1A intact even when history has been deleted.
             if (_historyExcludedUntilReload.contains(
               _historyId(bookId, chapterNumber),
-            ))
+            )) {
               return;
+            }
             // Update history in the same serialized write as Step 1A.
             final history = _readHistoryRecords(prefs);
             history.removeWhere(
@@ -446,6 +590,46 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
     AudioBibleChapter chapter, {
     bool autoplay = true,
   }) async {
+    final canPlay = await _withSourceLoad(() => _prepareChapter(chapter));
+    if (canPlay && autoplay && isChapterLoaded(chapter)) {
+      await play();
+    }
+  }
+
+  Future<bool> _withSourceLoad(Future<void> Function() prepare) async {
+    if (_sourceLoading) {
+      throw StateError('Audio source is currently loading.');
+    }
+    _sourceLoading = true;
+    try {
+      await prepare();
+      return !_stopRequested;
+    } finally {
+      try {
+        if (_stopRequested) {
+          await _stopPlayback();
+        }
+      } finally {
+        _stopRequested = false;
+        _sourceLoading = false;
+        if (mediaItem.value != null) {
+          _broadcastState(_player.playbackEvent);
+        }
+      }
+    }
+  }
+
+  Future<void> _clearFailedSource() async {
+    mediaItem.add(null);
+    queue.add(const <MediaItem>[]);
+    try {
+      await _player.stop();
+    } catch (error) {
+      debugPrint('Audio source cleanup failed: $error');
+    }
+  }
+
+  Future<void> _prepareChapter(AudioBibleChapter chapter) async {
     await _restoreSavedSpeed();
     // Explicitly opening a chapter allows it back into listening history.
     _historyExcludedUntilReload.remove(
@@ -460,10 +644,19 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
     if (!isSameChapter) {
       // Preserve the old chapter's position before switching.
       if (currentChapter != null) {
-        await _savePlaybackPosition();
+        final completed =
+            _player.processingState == just_audio.ProcessingState.completed;
+        await _player.pause();
+        await _savePlaybackPosition(position: completed ? Duration.zero : null);
       }
 
       await _player.stop();
+      try {
+        await _player.setSpeed(playbackSpeed.value);
+      } catch (_) {
+        await _clearFailedSource();
+        rethrow;
+      }
 
       final AudioBibleBook? book = findAudioBibleBookById(chapter.bookId);
 
@@ -512,6 +705,9 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
             speed: _player.speed,
           ),
         );
+      } catch (_) {
+        await _clearFailedSource();
+        rethrow;
       } finally {
         _restoringPosition = false;
       }
@@ -524,9 +720,67 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
       await _player.seek(Duration.zero);
       _lastSavedSecond = -5;
     }
+  }
 
-    if (autoplay) {
+  /// Loads a catalogue-backed hymn, preferring a verified local download.
+  /// Returns false for an unavailable recording without interrupting audio.
+  Future<bool> loadHymn(Tenzi hymn, {bool autoplay = true}) async {
+    final catalog = TenziAudioCatalog.instance;
+    await catalog.load();
+    final track = catalog.findTrack(hymn.number);
+    if (track == null) return false;
+    final requestedItem = createTenziMediaItem(hymn: hymn, track: track);
+
+    final canPlay = await _withSourceLoad(
+      () => _prepareHymn(track, requestedItem),
+    );
+    if (canPlay && autoplay && isHymnLoaded(track)) {
       await play();
+    }
+    return true;
+  }
+
+  Future<void> _prepareHymn(
+    TenziAudioTrack track,
+    MediaItem requestedItem,
+  ) async {
+    await initializeHymnPreferences();
+    await _restoreSavedSpeed();
+    if (mediaItem.value?.id == track.mediaId) {
+      if (_player.processingState == just_audio.ProcessingState.completed) {
+        await _player.seek(Duration.zero);
+      }
+      return;
+    }
+
+    // Resolve the local source before interrupting the current recording.
+    final localFile = await TenziAudioDownloadService.instance.localFile(track);
+    if (currentChapter != null) {
+      await _player.pause();
+      await _savePlaybackPosition();
+    }
+    await _player.stop();
+    try {
+      queue.add(<MediaItem>[requestedItem]);
+      mediaItem.add(requestedItem);
+      await _player.setSpeed(_hymnSpeed);
+      Duration? duration;
+      if (localFile != null) {
+        try {
+          duration = await _player.setFilePath(localFile.path);
+        } catch (error) {
+          debugPrint('Tenzi local file failed; trying R2: $error');
+          duration = await _player.setUrl(track.audioUrl);
+        }
+      } else {
+        duration = await _player.setUrl(track.audioUrl);
+      }
+      mediaItem.add(
+        requestedItem.copyWith(duration: duration ?? track.duration),
+      );
+    } catch (_) {
+      await _clearFailedSource();
+      rethrow;
     }
   }
 
@@ -543,21 +797,32 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
   }
 
   @override
-  Future<void> play() => _player.play();
+  Future<void> play() async {
+    if (_sourceLoading || mediaItem.value == null) return;
+    final hymn = currentHymn;
+    if (hymn != null) unawaited(_recordHymn(hymn.number));
+    await _player.play();
+  }
 
   @override
   Future<void> pause() async {
+    if (_sourceLoading) return;
+    final id = mediaItem.value?.id;
     await _player.pause();
-    await _savePlaybackPosition();
+    if (!_sourceLoading && mediaItem.value?.id == id) {
+      await _savePlaybackPosition();
+    }
   }
 
   @override
   Future<void> seek(Duration position) async {
+    if (_sourceLoading || mediaItem.value == null) return;
+    final id = mediaItem.value?.id;
     await _player.seek(position);
-
-    _lastSavedSecond = position.inSeconds;
-
-    await _savePlaybackPosition();
+    if (!_sourceLoading && mediaItem.value?.id == id) {
+      _lastSavedSecond = position.inSeconds;
+      await _savePlaybackPosition();
+    }
   }
 
   @override
@@ -565,8 +830,18 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
     if (!supportedSpeeds.contains(speed)) {
       throw ArgumentError.value(speed, 'speed', 'Unsupported playback speed');
     }
+    if (_sourceLoading) return;
     await _restoreSavedSpeed();
+    if (_sourceLoading) return;
+    final hymnSpeedChange = isHymnContent;
     await _player.setSpeed(speed);
+    if (hymnSpeedChange) {
+      _hymnSpeed = speed;
+      _broadcastState(_player.playbackEvent);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setDouble(_hymnSpeedKey, speed);
+      return;
+    }
     playbackSpeed.value = speed;
     _broadcastState(_player.playbackEvent);
     try {
@@ -579,6 +854,10 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> skipToPrevious() async {
+    if (isHymnContent) {
+      await _skipHymn(forward: false);
+      return;
+    }
     final AudioBibleChapter? chapter = currentChapter;
 
     if (chapter == null) {
@@ -596,6 +875,10 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> skipToNext() async {
+    if (isHymnContent) {
+      await _skipHymn(forward: true);
+      return;
+    }
     final AudioBibleChapter? chapter = currentChapter;
 
     if (chapter == null) {
@@ -613,6 +896,14 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> stop() async {
+    if (_sourceLoading) {
+      _stopRequested = true;
+      return;
+    }
+    await _withSourceLoad(_stopPlayback);
+  }
+
+  Future<void> _stopPlayback() async {
     // Save before stopping, because stopping may reset
     // the player's current position.
     await _savePlaybackPosition();
@@ -631,6 +922,7 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
   }
 
   Future<void> togglePlayPause() async {
+    if (_sourceLoading || mediaItem.value == null) return;
     if (_player.processingState == just_audio.ProcessingState.completed) {
       await _player.seek(Duration.zero);
       _lastSavedSecond = -5;
@@ -646,46 +938,73 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
   }
 
   Future<void> _handleChapterCompleted() async {
-    if (_handlingCompletion) {
+    if (_handlingCompletion || _sourceLoading) return;
+    if (_player.processingState != just_audio.ProcessingState.completed) {
       return;
     }
-
     _handlingCompletion = true;
-
+    var resume = false;
     try {
-      final AudioBibleChapter? chapter = currentChapter;
-
-      if (chapter == null) {
-        await pause();
-        return;
-      }
-
-      // A completed chapter should not reopen at its end.
-      await _savePlaybackPosition(chapter: chapter, position: Duration.zero);
-
-      switch (playbackMode.value) {
-        case AudioBiblePlaybackMode.repeatChapter:
-          await _player.seek(Duration.zero);
-          _lastSavedSecond = -5;
-          await _player.play();
-          break;
-
-        case AudioBiblePlaybackMode.autoNext:
-          final AudioBibleChapter? next = nextAudioBibleChapter(chapter);
-
-          if (next != null) {
-            await loadChapter(next);
-          } else {
-            await pause();
+      final canPlay = await _withSourceLoad(() async {
+        final chapter = currentChapter;
+        if (chapter == null) {
+          final current = currentHymn;
+          await _player.pause();
+          if (current == null) return;
+          if (hymnMode.value == TenziPlaybackMode.repeat) {
+            await _player.seek(Duration.zero);
+            resume = true;
+          } else if (hymnMode.value == TenziPlaybackMode.next) {
+            final number = adjacentHymnNumber(current.number, forward: true);
+            if (number != null) {
+              final hymn = await TenziService.getTenziByNumber(number);
+              final track = TenziAudioCatalog.instance.findTrack(number);
+              if (hymn != null && track != null) {
+                await _prepareHymn(
+                  track,
+                  createTenziMediaItem(hymn: hymn, track: track),
+                );
+                resume = true;
+              }
+            }
           }
-          break;
-
-        case AudioBiblePlaybackMode.stopAfterChapter:
-          await pause();
-          break;
-      }
+          return;
+        }
+        await _savePlaybackPosition(chapter: chapter, position: Duration.zero);
+        switch (playbackMode.value) {
+          case AudioBiblePlaybackMode.repeatChapter:
+            await _player.seek(Duration.zero);
+            _lastSavedSecond = -5;
+            resume = true;
+            break;
+          case AudioBiblePlaybackMode.autoNext:
+            final next = nextAudioBibleChapter(chapter);
+            if (next != null) {
+              await _prepareChapter(next);
+              resume = true;
+            } else {
+              await _player.pause();
+            }
+            break;
+          case AudioBiblePlaybackMode.stopAfterChapter:
+            await _player.pause();
+            break;
+        }
+      });
+      resume = resume && canPlay;
+    } catch (error) {
+      resume = false;
+      debugPrint('Audio completion failed: $error');
     } finally {
       _handlingCompletion = false;
+    }
+    // Do not hold the completion guard for the duration of playback.
+    if (resume) {
+      unawaited(
+        play().catchError((Object error) {
+          debugPrint('Audio continuation failed: $error');
+        }),
+      );
     }
   }
 
@@ -708,7 +1027,10 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
   void _onPlaybackModeChanged() {
     playbackState.add(
       playbackState.value.copyWith(
-        repeatMode: playbackMode.value == AudioBiblePlaybackMode.repeatChapter
+        repeatMode:
+            (isHymnContent
+                ? hymnMode.value == TenziPlaybackMode.repeat
+                : playbackMode.value == AudioBiblePlaybackMode.repeatChapter)
             ? AudioServiceRepeatMode.one
             : AudioServiceRepeatMode.none,
       ),
@@ -739,7 +1061,10 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
         updatePosition: _player.position,
         bufferedPosition: _player.bufferedPosition,
         speed: _player.speed,
-        repeatMode: playbackMode.value == AudioBiblePlaybackMode.repeatChapter
+        repeatMode:
+            (isHymnContent
+                ? hymnMode.value == TenziPlaybackMode.repeat
+                : playbackMode.value == AudioBiblePlaybackMode.repeatChapter)
             ? AudioServiceRepeatMode.one
             : AudioServiceRepeatMode.none,
       ),

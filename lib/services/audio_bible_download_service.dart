@@ -146,8 +146,9 @@ class AudioBibleDownloadService extends ChangeNotifier {
         throw const FormatException('Server did not return an MP3');
       }
       final expected = response.contentLength;
-      if (expected > 0 && expected < 1024)
+      if (expected > 0 && expected < 1024) {
         throw const FormatException('Invalid MP3 size');
+      }
       sink = partial.openWrite();
       var received = 0;
       await for (final bytes in response) {

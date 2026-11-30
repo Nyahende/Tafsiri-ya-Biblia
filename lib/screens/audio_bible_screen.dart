@@ -859,7 +859,7 @@ class _AudioBibleMiniPlayer extends StatelessWidget {
       builder: (BuildContext context, AsyncSnapshot<MediaItem?> mediaSnapshot) {
         final MediaItem? item = mediaSnapshot.data;
 
-        if (item == null) {
+        if (item == null || !item.id.startsWith('audio|')) {
           return const SizedBox.shrink();
         }
 

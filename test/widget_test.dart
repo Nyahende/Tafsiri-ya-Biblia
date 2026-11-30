@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../lib/screens/tenzi_screen.dart';
+import 'package:jifunzebiblia/screens/tenzi_screen.dart';
 
 void main() {
   testWidgets('Tenzi za Rohoni screen displays its search interface', (

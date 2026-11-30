@@ -123,8 +123,9 @@ class _AudioBibleDownloadsScreenState extends State<AudioBibleDownloadsScreen> {
         await _downloads.deleteChapter(chapter);
       }
       await _reload();
-      if (skipped > 0)
+      if (skipped > 0) {
         _message('Sura $skipped zimehifadhiwa kwa sababu zinatumika.');
+      }
     } catch (_) {
       _message('Baadhi ya sauti hazikufutika. Jaribu tena.');
     } finally {
@@ -138,8 +139,9 @@ class _AudioBibleDownloadsScreenState extends State<AudioBibleDownloadsScreen> {
   }
 
   static String _formatBytes(int bytes) {
-    if (bytes >= 1073741824)
+    if (bytes >= 1073741824) {
       return '${(bytes / 1073741824).toStringAsFixed(2)} GB';
+    }
     if (bytes >= 1048576) return '${(bytes / 1048576).toStringAsFixed(1)} MB';
     return '${(bytes / 1024).toStringAsFixed(1)} KB';
   }

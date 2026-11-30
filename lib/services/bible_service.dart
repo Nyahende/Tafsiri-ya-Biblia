@@ -222,17 +222,10 @@ class BibleService {
       final Map<String, dynamic> jsonData = await _loadBibleData();
       final List<dynamic> books = jsonData['books'] as List<dynamic>? ?? [];
 
-      Map<String, dynamic>? selectedBook;
-
-      for (final dynamic bookData in books) {
-        final Map<String, dynamic> book = bookData as Map<String, dynamic>;
-        final String currentBookId = book['id']?.toString() ?? '';
-
-        if (currentBookId.toLowerCase() == bookId.toLowerCase()) {
-          selectedBook = book;
-          break;
-        }
-      }
+      final Map<String, dynamic>? selectedBook = _findBook(
+        books: books,
+        bookName: bookId,
+      );
 
       if (selectedBook == null) {
         throw BibleDataException('Kitabu chenye ID "$bookId" hakijapatikana.');
@@ -260,7 +253,7 @@ class BibleService {
 
         if (verse.number == verseNumber) {
           return BibleReferenceVerse(
-            bookId: bookId,
+            bookId: selectedBook['id'] as String,
             bookName: bookName,
             chapterNumber: chapterNumber,
             chapterCount: chapterCount,
@@ -280,20 +273,49 @@ class BibleService {
     }
   }
 
+  static String _normalizeBookKey(String value) =>
+      value.trim().toLowerCase().replaceAll(RegExp(r'[\s_]+'), ' ');
+
+  // Explicit alternatives for nonstandard names in the bundled Bible data.
+  static const Map<String, String> _bookAliases = {
+    'ezekiel': 'ezekieli',
+    'zakaria': 'zekaria',
+    'daniel': 'danieli',
+    'joel': 'yoeli',
+  };
+
   static Map<String, dynamic>? _findBook({
     required List<dynamic> books,
     required String bookName,
   }) {
+    final String key = _normalizeBookKey(bookName);
+    if (key.isEmpty) return null;
+    final String canonicalKey = _bookAliases[key] ?? key;
+    Map<String, dynamic>? match;
     for (final dynamic bookData in books) {
       final Map<String, dynamic> book = bookData as Map<String, dynamic>;
-      final String currentBookName = book['name']?.toString() ?? '';
-
-      if (currentBookName.toLowerCase() == bookName.toLowerCase()) {
-        return book;
+      final bool matches = ['id', 'name', 'englishName'].any(
+        (field) =>
+            _normalizeBookKey(book[field]?.toString() ?? '') == canonicalKey,
+      );
+      if (matches) {
+        // Fail closed if future data introduces ambiguous names.
+        if (match != null) return null;
+        match = book;
       }
     }
+    return match;
+  }
 
-    return null;
+  /// Returns the exact identifier stored in the authoritative Bible asset.
+  static Future<String> resolveBookId(String bookName) async {
+    final data = await _loadBibleData();
+    final books = data['books'] as List<dynamic>? ?? [];
+    final book = _findBook(books: books, bookName: bookName);
+    if (book == null) {
+      throw BibleDataException('Kitabu "$bookName" hakijapatikana.');
+    }
+    return book['id'] as String;
   }
 }
 
