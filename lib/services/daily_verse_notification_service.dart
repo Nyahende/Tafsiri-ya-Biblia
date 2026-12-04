@@ -53,6 +53,10 @@ class DailyVerseNotificationService {
 
   static NotificationDetails _notificationDetails(String body) {
     return NotificationDetails(
+      iOS: const DarwinNotificationDetails(
+        presentAlert: true,
+        presentSound: true,
+      ),
       android: AndroidNotificationDetails(
         _channelId,
         _channelName,
@@ -77,8 +81,27 @@ class DailyVerseNotificationService {
     const AndroidInitializationSettings androidSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    const InitializationSettings initializationSettings =
-        InitializationSettings(android: androidSettings);
+    final InitializationSettings initializationSettings =
+        InitializationSettings(
+          android: androidSettings,
+          iOS: DarwinInitializationSettings(
+            requestAlertPermission: false,
+            requestBadgePermission: false,
+            requestSoundPermission: false,
+            notificationCategories: [
+              DarwinNotificationCategory(
+                'je_wajua_category',
+                actions: [
+                  DarwinNotificationAction.plain(
+                    'je_wajua_read',
+                    'Soma Andiko',
+                    options: {DarwinNotificationActionOption.foreground},
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
 
     await _notifications.initialize(
       initializationSettings,
@@ -113,6 +136,15 @@ class DailyVerseNotificationService {
               >();
 
       await androidPlugin?.requestNotificationsPermission();
+      final iosPlugin = _notifications
+          .resolvePlatformSpecificImplementation<
+            IOSFlutterLocalNotificationsPlugin
+          >();
+      await iosPlugin?.requestPermissions(
+        alert: true,
+        badge: false,
+        sound: true,
+      );
     } on PlatformException catch (error) {
       if (error.code != 'permissionRequestInProgress') {
         rethrow;
@@ -212,6 +244,11 @@ class DailyVerseNotificationService {
 
   static NotificationDetails _jeWajuaNotificationDetails(String body) {
     return NotificationDetails(
+      iOS: const DarwinNotificationDetails(
+        presentAlert: true,
+        presentSound: true,
+        categoryIdentifier: 'je_wajua_category',
+      ),
       android: AndroidNotificationDetails(
         'je_wajua_channel',
         'Je, Wajua?',

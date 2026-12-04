@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import 'screens/splash_screen.dart';
 import 'screens/verse_reading_screen.dart';
@@ -102,7 +103,7 @@ Future<void> _scheduleNotificationsWithDiagnostics() async {
   debugPrint('[NOTIFICATIONS] Starting Neno la Leo scheduling...');
   try {
     await DailyVerseNotificationService.scheduleDailyVerseNotifications(
-      daysToSchedule: 30,
+      daysToSchedule: defaultTargetPlatform == TargetPlatform.iOS ? 20 : 30,
     );
     debugPrint('[NOTIFICATIONS] Neno la Leo scheduling completed.');
   } catch (error, stackTrace) {
@@ -113,7 +114,7 @@ Future<void> _scheduleNotificationsWithDiagnostics() async {
   debugPrint('[NOTIFICATIONS] Starting Je, Wajua? scheduling...');
   try {
     await DailyVerseNotificationService.scheduleJeWajuaNotifications(
-      daysToSchedule: 30,
+      daysToSchedule: defaultTargetPlatform == TargetPlatform.iOS ? 20 : 30,
     );
     debugPrint('[NOTIFICATIONS] Je, Wajua? scheduling completed.');
   } catch (error, stackTrace) {
