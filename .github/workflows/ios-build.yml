@@ -1,0 +1,70 @@
+
+name: Jifunze Biblia iOS Build
+
+on:
+  push:
+    branches:
+      - feature/ios-release
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jifunze-biblia-ios
+  cancel-in-progress: true
+
+jobs:
+  build-ios:
+    name: Build iOS Release
+    runs-on: macos-26
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Verify macOS and Xcode
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          pod --version
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.4'
+          channel: stable
+          architecture: arm64
+          cache: true
+
+      - name: Verify Flutter environment
+        run: flutter --version
+
+      - name: Install Flutter dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Run static analysis
+        run: flutter analyze --no-pub
+
+      - name: Run automated tests
+        run: flutter test --no-pub
+
+      - name: Prepare iOS build configuration
+        run: flutter build ios --config-only --release --no-codesign --no-pub
+
+      - name: Install CocoaPods dependencies
+        working-directory: ios
+        run: pod install
+
+      - name: Build unsigned iOS application
+        run: flutter build ios --release --no-codesign --no-pub
+
+      - name: Upload iOS build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jifunze-Biblia-iOS-Unsigned
+          path: build/ios/iphoneos/Runner.app
+          if-no-files-found: error
+          retention-days: 7
