@@ -3,10 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta
-    name="description"
-    content="Sera ya Faragha ya programu ya Jifunze Biblia iliyotengenezwa na Michael Nyahende"
-  >
+  <meta name="description" content="Sera rasmi ya Faragha ya Jifunze Biblia kwa Android na iOS.">
   <title>Sera ya Faragha | Jifunze Biblia</title>
 
   <style>
@@ -34,7 +31,7 @@
 
     .page {
       width: min(900px, calc(100% - 32px));
-      margin: 40px auto;
+      margin: 32px auto;
     }
 
     .header {
@@ -46,15 +43,20 @@
       margin-bottom: 22px;
     }
 
+    .header img {
+      width: 100px;
+      height: auto;
+      border-radius: 18px;
+    }
+
     .header h1 {
-      margin: 0 0 10px;
+      margin: 12px 0;
       font-size: clamp(28px, 5vw, 42px);
     }
 
     .header p {
-      margin: 0;
+      margin: 8px 0;
       color: var(--secondary);
-      font-weight: 600;
     }
 
     .card {
@@ -64,6 +66,7 @@
       padding: 26px;
       margin-bottom: 18px;
       box-shadow: 0 8px 24px rgba(78, 52, 46, 0.05);
+      overflow-wrap: anywhere;
     }
 
     h2 {
@@ -73,6 +76,11 @@
 
     ul {
       padding-left: 24px;
+    }
+
+    a {
+      color: var(--secondary);
+      font-weight: bold;
     }
 
     .app-details {
@@ -91,8 +99,16 @@
 
     .contact a {
       color: #ffd76a;
-      font-weight: bold;
+    }
+
+    .language-link {
+      display: inline-block;
+      padding: 8px 18px;
+      background: var(--primary);
+      color: white;
+      border-radius: 10px;
       text-decoration: none;
+      margin-top: 12px;
     }
 
     .footer {
@@ -108,23 +124,36 @@
   <main class="page">
 
     <header class="header">
-      <h1>Sera ya Faragha ya Jifunze Biblia</h1>
+      <img src="assets/app_icon/app_icon.png"
+           alt="Jifunze Biblia Logo">
+
+      <h1>Sera ya Faragha</h1>
+      <h2>Jifunze Biblia</h2>
+
+      <p>Android &amp; iOS</p>
       <p>Tarehe ya Kuanza Kutumika: 30 Oktoba 2026</p>
+      <p>Mwisho Kusasishwa: 5 Desemba 2026</p>
+
+      <a class="language-link" href="#english">
+        Read in English
+      </a>
     </header>
 
     <section class="card">
-      <p><strong>Karibu kwenye Jifunze Biblia.</strong></p>
+      <h2>Utangulizi</h2>
 
       <p>
-        Sera hii ya Faragha inatumika kwa programu ya Android inayoitwa
-        <strong>Jifunze Biblia</strong>, iliyotengenezwa na kuchapishwa na
-        <strong>Michael Nyahende</strong>.
+        Karibu kwenye Jifunze Biblia. Sera hii ya Faragha
+        inatumika kwa programu ya Jifunze Biblia kwenye
+        mifumo ya Android na iOS, iliyotengenezwa na
+        kuchapishwa na Michael Nyahende.
       </p>
 
       <p>
-        Tunathamini faragha yako na tumejitolea kuhakikisha kuwa taarifa za
-        watumiaji zinalindwa. Sera hii inaeleza jinsi programu ya
-        Jifunze Biblia inavyoshughulikia taarifa na data za watumiaji.
+        Tunathamini faragha yako. Sera hii inaeleza jinsi
+        programu inavyoshughulikia taarifa za watumiaji,
+        matumizi yake, uhifadhi wake na haki za watumiaji
+        kuhusu taarifa hizo.
       </p>
     </section>
 
@@ -134,7 +163,9 @@
       <p>
         <strong>Jina la programu:</strong> Jifunze Biblia<br>
         <strong>Msanidi:</strong> Michael Nyahende<br>
-        <strong>Package name:</strong> com.nyahende.tafsiriyabiblia<br>
+        <strong>Mifumo:</strong> Android na iOS<br>
+        <strong>Application ID:</strong>
+        com.nyahende.tafsiriyabiblia<br>
         <strong>Barua pepe:</strong>
         <a href="mailto:michaelnyahende8@gmail.com">
           michaelnyahende8@gmail.com
@@ -146,74 +177,117 @@
       <h2>1. Ukusanyaji wa Taarifa</h2>
 
       <p>
-        Jifunze Biblia imeundwa kwa ajili ya kusoma na kujifunza Biblia pamoja
-        na huduma nyingine zinazohusiana na maudhui ya Biblia.
+        Jifunze Biblia imeundwa kwa ajili ya kusoma,
+        kusikiliza na kujifunza Biblia pamoja na
+        Tenzi za Rohoni.
       </p>
 
       <p>
-        Programu haihitaji mtumiaji kufungua akaunti au kutoa taarifa binafsi
-        ili kutumia huduma zake kuu.
+        Programu haihitaji mtumiaji kufungua akaunti
+        au kutoa taarifa binafsi ili kutumia huduma
+        zake kuu.
       </p>
 
       <p>Mtumiaji hahitajiki kutoa taarifa kama:</p>
 
       <ul>
-        <li>Jina</li>
+        <li>Jina kamili</li>
         <li>Anwani ya barua pepe</li>
         <li>Namba ya simu</li>
-        <li>Eneo alipo (Location)</li>
+        <li>Eneo alipo (GPS Location)</li>
         <li>Orodha ya mawasiliano (Contacts)</li>
         <li>Picha au faili binafsi</li>
       </ul>
 
       <p>
-        Taarifa binafsi ambazo hazikusanywi na programu hazihifadhiwi kwenye
-        seva za msanidi.
+        Taarifa za kiufundi zinazoweza kushughulikiwa
+        wakati wa kutumia huduma za intaneti zimeelezwa
+        katika sehemu ya 3 ya sera hii.
       </p>
     </section>
 
     <section class="card">
-      <h2>2. Taarifa Zinazohifadhiwa Kwenye Kifaa Chako</h2>
+      <h2>2. Taarifa Zinazohifadhiwa Kwenye Kifaa</h2>
 
       <p>
-        Ili kuboresha matumizi ya programu, Jifunze Biblia inaweza kuhifadhi
-        baadhi ya taarifa moja kwa moja kwenye kifaa cha mtumiaji, kama vile:
+        Jifunze Biblia inaweza kuhifadhi taarifa
+        zifuatazo moja kwa moja kwenye kifaa cha
+        mtumiaji ili kuboresha matumizi ya programu:
       </p>
 
       <ul>
         <li>Sehemu uliyoishia kusoma Biblia</li>
         <li>Mistari ya Biblia uliyohifadhi (Bookmarks)</li>
-        <li>Baadhi ya mipangilio ya programu, ikiwemo kasi ya usikilizaji</li>
-        <li>Sehemu uliyoishia kusikiliza Biblia na historia ya usikilizaji</li>
-        <li>Faili za sauti ulizopakua ili kusikiliza bila intaneti</li>
+        <li>Mipangilio na mapendeleo ya programu</li>
+        <li>Kasi ya usomaji na usikilizaji</li>
+        <li>Historia ya usikilizaji wa Biblia</li>
+        <li>Historia ya usikilizaji wa Tenzi za Rohoni</li>
+        <li>Faili za sauti ulizopakua</li>
+        <li>Mipangilio inayohusiana na arifa</li>
       </ul>
 
       <p>
-        Taarifa hizi hutumika kusaidia utendaji wa programu na hazikusanywi
-        moja kwa moja na Michael Nyahende kwa madhumuni ya biashara,
-        matangazo au uuzaji wa taarifa.
+        Taarifa hizi hutumika kusaidia utendaji wa
+        programu. Hazitumwi kwa msanidi kwa madhumuni
+        ya matangazo, masoko au uuzaji wa taarifa.
       </p>
     </section>
 
     <section class="card">
-      <h2>3. Matumizi ya Intaneti</h2>
+      <h2>3. Matumizi ya Intaneti na Huduma za Sauti</h2>
 
       <p>
-        Huduma kuu za kusoma Biblia ndani ya Jifunze Biblia zimeundwa kufanya
-        kazi bila kuhitaji mtumiaji kutoa taarifa binafsi kupitia intaneti.
+        Maandishi ya Biblia na maudhui yaliyohifadhiwa
+        ndani ya programu yanaweza kupatikana bila
+        muunganisho wa intaneti.
       </p>
 
       <p>
-        Huduma ya Biblia ya Sauti hutumia Cloudflare R2 kuhifadhi na kusambaza
-        faili za sauti. Unaposikiliza au kupakua sauti kupitia intaneti,
-        kifaa chako huwasiliana na seva zinazohudumiwa na Cloudflare kupitia
-        anwani ya https://audio.jifunzebiblia.co.tz.
+        Huduma za Sikiliza Biblia na Tenzi za Rohoni
+        hutumia intaneti kusambaza na kupakua faili
+        za sauti zinazopatikana.
       </p>
+
       <p>
-        Katika mchakato huo, Cloudflare inaweza kushughulikia taarifa za
-        kiufundi kama anwani ya IP, muda wa ombi, na taarifa za muunganisho
-        kwa ajili ya kusambaza maudhui, usalama na uendeshaji wa huduma.
-        Faili za sauti zilizopakuliwa zinaweza kusikilizwa bila intaneti.
+        Tunatumia Cloudflare R2 pamoja na miundombinu
+        ya Cloudflare kusambaza faili za sauti kupitia:
+      </p>
+
+      <p>
+        <a href="https://audio.jifunzebiblia.co.tz">
+          https://audio.jifunzebiblia.co.tz
+        </a>
+      </p>
+
+      <p>
+        Wakati wa mawasiliano hayo, Cloudflare inaweza
+        kushughulikia taarifa za kiufundi kama:
+      </p>
+
+      <ul>
+        <li>Anwani ya IP ya muunganisho</li>
+        <li>Muda wa ombi la huduma</li>
+        <li>Taarifa za muunganisho wa mtandao</li>
+        <li>Taarifa za kiufundi za maombi ya faili</li>
+      </ul>
+
+      <p>
+        Taarifa hizo zinaweza kutumika kwa ajili ya
+        kusambaza maudhui, usalama, kuzuia matumizi
+        mabaya na kuhakikisha utendaji wa huduma.
+      </p>
+
+      <p>
+        Kwa maelezo zaidi kuhusu uchakataji wa taarifa
+        unaofanywa na Cloudflare, soma:
+        <a href="https://www.cloudflare.com/privacypolicy/">
+          Cloudflare Privacy Policy
+        </a>.
+      </p>
+
+      <p>
+        Faili za sauti zilizopakuliwa zinaweza
+        kusikilizwa bila intaneti.
       </p>
     </section>
 
@@ -221,21 +295,29 @@
       <h2>4. Matumizi na Ushirikishaji wa Taarifa</h2>
 
       <p>
-        Michael Nyahende hauzi taarifa binafsi za watumiaji wa Jifunze Biblia
-        wala kuzitumia kwa madhumuni ya matangazo au masoko.
+        Michael Nyahende hauzi taarifa binafsi za
+        watumiaji wa Jifunze Biblia wala kuzitumia
+        kwa matangazo yanayolenga watumiaji.
       </p>
 
       <p>
-        Taarifa zozote zinazohifadhiwa ndani ya kifaa kwa ajili ya utendaji wa
-        programu hutumika kutoa au kuboresha huduma za programu.
+        Taarifa zinazohifadhiwa ndani ya kifaa hutumika
+        kusaidia utendaji wa programu na kuboresha
+        uzoefu wa mtumiaji.
       </p>
 
       <p>
-        Tunatumia Cloudflare kama mtoa huduma wa miundombinu ya kuhifadhi
-        na kusambaza sauti. Cloudflare inaweza kuchakata taarifa za kiufundi
-        zinazohitajika kutoa na kulinda huduma hiyo, kwa mujibu wa masharti
-        na sera zake zinazotumika. Hii si sawa na kuuza taarifa za watumiaji
-        kwa madhumuni ya matangazo.
+        Cloudflare hutumika kama mtoa huduma wa
+        miundombinu ya kusambaza maudhui ya sauti.
+        Uchakataji wa taarifa za kiufundi unaweza
+        kufanyika kwa mujibu wa masharti na sera
+        zinazotumika kwa huduma hiyo.
+      </p>
+
+      <p>
+        Mtumiaji akichagua kushiriki mstari wa Biblia
+        kupitia huduma nyingine, uchakataji unaofanywa
+        na huduma hiyo unategemea sera zake za faragha.
       </p>
     </section>
 
@@ -243,14 +325,16 @@
       <h2>5. Arifa (Notifications)</h2>
 
       <p>
-        Jifunze Biblia inaweza kutuma arifa zinazohusiana na maudhui ya
-        Biblia, ikiwemo huduma kama <strong>Neno la Leo</strong>.
+        Jifunze Biblia inaweza kuonyesha arifa
+        zinazohusiana na maudhui ya Biblia, ikiwemo
+        Neno la Leo.
       </p>
 
       <p>
-        Ruhusa ya kupokea arifa inadhibitiwa kupitia mfumo wa Android na
-        mipangilio ya kifaa cha mtumiaji. Mtumiaji anaweza kuzima arifa
-        kupitia mipangilio ya kifaa chake.
+        Ruhusa za arifa zinasimamiwa kupitia mifumo
+        ya Android na iOS. Mtumiaji anaweza kuruhusu,
+        kukataa au kuzima arifa wakati wowote kupitia
+        mipangilio ya kifaa chake.
       </p>
     </section>
 
@@ -258,15 +342,22 @@
       <h2>6. Usalama wa Taarifa</h2>
 
       <p>
-        Jifunze Biblia imeundwa kwa kuzingatia faragha ya mtumiaji na
-        kupunguza ukusanyaji usio wa lazima wa taarifa binafsi.
+        Jifunze Biblia imeundwa kwa kuzingatia faragha
+        ya watumiaji na kupunguza ukusanyaji usio wa
+        lazima wa taarifa binafsi.
       </p>
 
       <p>
-        Miunganisho ya kupokea sauti kupitia kikoa chetu hutumia HTTPS.
-        Hatua zinazofaa huchukuliwa kulinda taarifa zinazoshughulikiwa na
-        programu. Hata hivyo, hakuna mfumo wa kielektroniki unaoweza
-        kuhakikishiwa kuwa salama kwa asilimia 100.
+        Miunganisho ya kupokea faili za sauti kupitia
+        kikoa chetu hutumia HTTPS ili kusaidia kulinda
+        taarifa wakati wa mawasiliano ya mtandao.
+      </p>
+
+      <p>
+        Hatua zinazofaa huchukuliwa kulinda taarifa
+        zinazoshughulikiwa. Hata hivyo, hakuna mfumo
+        wa kielektroniki unaoweza kuhakikishiwa kuwa
+        salama kwa asilimia 100.
       </p>
     </section>
 
@@ -274,25 +365,50 @@
       <h2>7. Uhifadhi na Ufutaji wa Taarifa</h2>
 
       <p>
-        Jifunze Biblia haihitaji akaunti ya mtumiaji kwa ajili ya huduma zake
-        kuu. Kwa hiyo, taarifa binafsi ambazo hazikusanywi na msanidi
-        hazihifadhiwi kwenye seva za msanidi.
+        Jifunze Biblia haihitaji akaunti ya mtumiaji
+        ili kutumia huduma zake kuu.
       </p>
 
       <p>
-        Mtumiaji anaweza kufuta sauti alizopakua kupitia vipengele vya
-        programu. Taarifa nyingine za programu zilizohifadhiwa kwenye kifaa
-        zinaweza kuondolewa kwa kufuta data ya programu kupitia mipangilio
-        ya kifaa au kwa kuiondoa (uninstall) programu. Taarifa za kiufundi
-        zinazoweza kuchakatwa na mtoa huduma wa miundombinu hazifutwi
-        moja kwa moja kwa kufuta data ya programu kwenye kifaa; muda wa
-        kuzihifadhi hutegemea mipangilio na sera zinazotumika kwa huduma hiyo.
+        Taarifa zinazohifadhiwa ndani ya kifaa hubaki
+        kwenye kifaa kulingana na matumizi ya programu
+        na mipangilio ya mfumo wa uendeshaji.
+      </p>
+
+      <p>Mtumiaji anaweza:</p>
+
+      <ul>
+        <li>Kufuta faili za sauti alizopakua.</li>
+        <li>Kuondoa mistari ya Biblia aliyohifadhi.</li>
+        <li>Kubadilisha ruhusa za arifa.</li>
+        <li>
+          Kufuta data ya programu kupitia mipangilio
+          ya Android.
+        </li>
+        <li>
+          Kuondoa programu na data zake za ndani kwa
+          kutumia Delete App kwenye iOS.
+        </li>
+        <li>
+          Kuwasiliana na msanidi kuomba taarifa,
+          marekebisho au ufutaji wa taarifa binafsi
+          zinazoshughulikiwa na msanidi, inapohusika.
+        </li>
+      </ul>
+
+      <p>
+        Taarifa zilizohifadhiwa kwenye nakala za
+        akiba za kifaa zinaweza kutegemea mipangilio
+        ya huduma za nakala za akiba za mtumiaji.
       </p>
 
       <p>
-        Kwa swali au ombi lolote kuhusu faragha au taarifa zinazohusiana na
-        Jifunze Biblia, mtumiaji anaweza kuwasiliana na msanidi kupitia
-        anuani ya barua pepe iliyotolewa katika sera hii.
+        Muda wa kuhifadhi taarifa za kiufundi
+        zinazochakatwa na Cloudflare hutegemea
+        mipangilio na sera zinazotumika kwa huduma hiyo.
+        Kuondoa programu kwenye kifaa hakufuti moja
+        kwa moja taarifa zinazoweza kuhifadhiwa na
+        mtoa huduma wa miundombinu.
       </p>
     </section>
 
@@ -300,54 +416,260 @@
       <h2>8. Faragha ya Watoto</h2>
 
       <p>
-        Jifunze Biblia inaweza kutumiwa na watu wa rika mbalimbali, ikiwemo
-        watoto.
+        Jifunze Biblia inaweza kutumiwa na watu wa
+        rika mbalimbali, ikiwemo watoto.
       </p>
 
       <p>
-        Programu haikusudii kukusanya taarifa binafsi za watoto. Ikiwa
-        msanidi atatambua kuwa taarifa binafsi za mtoto zimekusanywa kinyume
-        na sera hii au masharti yanayotumika, hatua zinazofaa zitachukuliwa
-        kushughulikia au kuondoa taarifa hizo.
+        Programu haikusudii kukusanya taarifa binafsi
+        za watoto. Ikiwa msanidi atatambua kuwa taarifa
+        binafsi za mtoto zimekusanywa kinyume na sera
+        hii au masharti yanayotumika, hatua zinazofaa
+        zitachukuliwa kushughulikia taarifa hizo.
+      </p>
+
+      <p>
+        Wazazi au walezi wanaweza kuwasiliana na
+        msanidi kuhusu masuala ya faragha ya watoto.
       </p>
     </section>
 
     <section class="card">
-      <h2>9. Mabadiliko ya Sera Hii</h2>
+      <h2>9. Huduma kwa Watumiaji na Haki za Faragha</h2>
 
       <p>
-        Sera hii inaweza kusasishwa mara kwa mara kutokana na maboresho ya
-        Jifunze Biblia, mabadiliko ya huduma zake, au mahitaji yanayotumika ya
-        faragha.
+        Mtumiaji anapowasiliana nasi kwa barua pepe,
+        tunaweza kupokea anwani yake ya barua pepe
+        pamoja na taarifa anazochagua kutuma.
       </p>
 
       <p>
-        Toleo lililosasishwa la sera litawekwa kwenye ukurasa huu na tarehe ya
-        mwisho ya kusasishwa itaonyeshwa.
+        Taarifa hizo hutumika kujibu maswali,
+        kushughulikia changamoto na kutoa msaada
+        kwa mtumiaji. Zinaweza kuhifadhiwa kwa muda
+        unaohitajika kushughulikia ombi husika na
+        kutimiza wajibu unaotumika.
+      </p>
+
+      <p>
+        Mtumiaji anaweza kuomba ufikiaji, marekebisho
+        au ufutaji wa taarifa binafsi zinazohifadhiwa
+        na msanidi, kwa kadiri inavyotumika.
+      </p>
+
+      <p>
+        Kwa msaada zaidi, tembelea
+        <a href="support.html">
+          ukurasa rasmi wa msaada wa Jifunze Biblia
+        </a>.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>10. Mabadiliko ya Sera Hii</h2>
+
+      <p>
+        Sera hii inaweza kusasishwa kutokana na
+        maboresho ya programu, mabadiliko ya huduma
+        zake au mahitaji yanayotumika ya faragha.
+      </p>
+
+      <p>
+        Toleo lililosasishwa litawekwa kwenye
+        ukurasa huu pamoja na tarehe ya mwisho
+        ya kusasishwa.
       </p>
     </section>
 
     <section class="card contact">
-      <h2>10. Mawasiliano</h2>
+      <h2>11. Mawasiliano</h2>
 
       <p>
-        Kwa maswali, maoni, au maombi yanayohusiana na faragha, matumizi ya
-        taarifa, au programu ya Jifunze Biblia, wasiliana na:
+        Kwa maswali, maoni au maombi yanayohusiana
+        na faragha, tafadhali wasiliana na:
       </p>
 
       <p>
         <strong>Michael Nyahende</strong><br>
-        Msanidi wa <strong>Jifunze Biblia</strong><br>
+        Msanidi wa Jifunze Biblia<br>
         Barua pepe:
         <a href="mailto:michaelnyahende8@gmail.com">
           michaelnyahende8@gmail.com
         </a>
       </p>
+
+      <p>
+        <a href="support.html">Customer Support</a>
+      </p>
+    </section>
+
+    <section class="card" id="english" lang="en">
+      <h2>Privacy Policy — English</h2>
+
+      <p>
+        <strong>Application:</strong> Jifunze Biblia<br>
+        <strong>Developer:</strong> Michael Nyahende<br>
+        <strong>Platforms:</strong> Android and iOS<br>
+        <strong>Effective date:</strong> 30 October 2026<br>
+        <strong>Last updated:</strong> 5 December 2026
+      </p>
+
+      <h3>1. Information Collection</h3>
+
+      <p>
+        Jifunze Biblia provides Bible reading, Bible
+        audio and spiritual hymns. Its core features
+        do not require users to create an account or
+        provide personal information such as their
+        name, email address, phone number, precise
+        location or contacts.
+      </p>
+
+      <h3>2. Local Data Storage</h3>
+
+      <p>
+        Reading progress, bookmarks, application
+        preferences, playback settings, listening
+        history and downloaded audio may be stored
+        locally on the user's device to support
+        application functionality.
+      </p>
+
+      <h3>3. Internet and Audio Services</h3>
+
+      <p>
+        Bible and hymn audio files are delivered
+        through Cloudflare infrastructure, including
+        Cloudflare R2, using HTTPS connections.
+      </p>
+
+      <p>
+        Cloudflare may process technical information
+        such as IP addresses, request times,
+        connection information and file requests
+        to deliver content, maintain security and
+        operate its services.
+      </p>
+
+      <p>
+        Downloaded audio can be played offline.
+        Additional information about Cloudflare's
+        data processing is available in its
+        <a href="https://www.cloudflare.com/privacypolicy/">
+          Privacy Policy
+        </a>.
+      </p>
+
+      <h3>4. Data Use and Sharing</h3>
+
+      <p>
+        The developer does not sell users' personal
+        information or use it for targeted advertising.
+        Locally stored information supports application
+        functionality. Technical information may be
+        processed by infrastructure service providers
+        to deliver and protect the audio service.
+      </p>
+
+      <p>
+        When users voluntarily share Bible verses
+        through another application, the receiving
+        service's privacy policy applies to its
+        processing of that information.
+      </p>
+
+      <h3>5. Notifications</h3>
+
+      <p>
+        The application may display Bible-related
+        notifications. Users may grant, deny or
+        revoke notification permissions through
+        their Android or iOS device settings.
+      </p>
+
+      <h3>6. Security</h3>
+
+      <p>
+        Audio delivery connections use HTTPS.
+        Reasonable measures are taken to protect
+        information, although no electronic system
+        can guarantee absolute security.
+      </p>
+
+      <h3>7. Data Retention and Deletion</h3>
+
+      <p>
+        Users can delete downloaded audio and remove
+        saved bookmarks. Other local application data
+        may be removed by clearing app data on Android
+        or deleting the application on iOS.
+      </p>
+
+      <p>
+        Device backups may be governed by the user's
+        backup settings. Technical information
+        processed by Cloudflare is subject to the
+        applicable service configuration and retention
+        policies.
+      </p>
+
+      <p>
+        Users may contact the developer to request
+        access, correction or deletion of personal
+        information held by the developer, where
+        applicable.
+      </p>
+
+      <h3>8. Children's Privacy</h3>
+
+      <p>
+        The application does not intentionally collect
+        personal information from children. Parents
+        and guardians may contact the developer
+        regarding children's privacy concerns.
+      </p>
+
+      <h3>9. Customer Support</h3>
+
+      <p>
+        When users contact the developer by email,
+        their email address and voluntarily supplied
+        information may be received and retained
+        as necessary to respond to their request
+        and meet applicable obligations.
+      </p>
+
+      <h3>10. Changes to This Policy</h3>
+
+      <p>
+        This policy may be updated as application
+        features, services or privacy requirements
+        change. Updates will be published on this page.
+      </p>
+
+      <h3>11. Contact Information</h3>
+
+      <p>
+        For privacy enquiries, contact:<br>
+        <strong>Michael Nyahende</strong><br>
+        <a href="mailto:michaelnyahende8@gmail.com">
+          michaelnyahende8@gmail.com
+        </a>
+      </p>
+
+      <p>
+        <a href="support.html">Official Support Page</a>
+      </p>
     </section>
 
     <footer class="footer">
-      <p><strong>Mwisho kusasishwa:</strong> 30 Oktoba 2026</p>
-      <p>© 2026 Jifunze Biblia. Haki zote zimehifadhiwa.</p>
+      <p>
+        <strong>Mwisho kusasishwa:</strong>
+        5 Desemba 2026
+      </p>
+
+      <p>© 2026 Jifunze Biblia. All rights reserved.</p>
+      <p>Soma. Sikiliza. Jifunze. Kua kiroho.</p>
     </footer>
 
   </main>
