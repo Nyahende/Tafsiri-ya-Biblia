@@ -6,6 +6,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import 'bible_service.dart';
 import 'daily_encouragement_service.dart';
+import 'daily_notification_schedule.dart';
 import 'je_wajua_discovery_service.dart';
 
 class DailyVerseNotificationTarget {
@@ -29,6 +30,126 @@ class DailyVerseNotificationService {
       FlutterLocalNotificationsPlugin();
 
   static bool _initialized = false;
+  static const _dailyBridge = MethodChannel(
+    'jifunzebiblia/daily_notifications',
+  );
+  static Future<void>? _androidRefresh;
+  static bool get _nativeAndroid =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  static Future<void> _refreshAndroidSchedule() {
+    return _androidRefresh ??= _buildAndroidSchedule().whenComplete(() {
+      _androidRefresh = null;
+    });
+  }
+
+  static Future<void> _buildAndroidSchedule() async {
+    if (!_initialized) {
+      await initialize();
+    }
+    // Migrate old flutter_local_notifications daily alarms only. Never cancel
+    // all notifications; Mafundisho remains on its own Firebase channel.
+    final pending = await _notifications.pendingNotificationRequests();
+    for (final request in pending) {
+      if (DailyNotificationSchedule.isLegacyDaily(
+        request.id,
+        request.payload,
+      )) {
+        await _notifications.cancel(request.id);
+      }
+    }
+    final now = DateTime.now();
+    final key = DailyNotificationSchedule.planKey(now);
+    final needsPlan =
+        await _dailyBridge.invokeMethod<bool>('needsPlan', {'key': key}) ??
+        true;
+    if (!needsPlan) {
+      await _dailyBridge.invokeMethod<void>('ensureScheduled');
+      return;
+    }
+
+    final entries = <Map<String, Object>>[];
+    final verses = <int, DailyBibleVerse>{};
+    for (final slot in DailyNotificationSchedule.futureSlots(
+      now,
+      DailyNotificationSchedule.androidDays,
+    )) {
+      if (slot.isDiscovery) {
+        final discovery = JeWajuaDiscoveryService.discoveryForDate(slot.time);
+        entries.add(
+          slot.toNative(
+            title: '💡 Je, Wajua?',
+            body: _jeWajuaNotificationBody(discovery),
+            payload: 'JW|${discovery.id}',
+          ),
+        );
+      } else {
+        final verse = verses[slot.dateCode] ??=
+            await BibleService.getVerseOfTheDay(date: slot.time);
+        final greeting = DailyEncouragementService.messageForDate(slot.time);
+        entries.add(
+          slot.toNative(
+            title: _notificationTitleForHour(slot.time.hour),
+            body: _buildNotificationBody(verse, greeting),
+            payload:
+                '${verse.bookName}|${verse.chapterNumber}|'
+                '${verse.chapterCount}|${verse.verseNumber}',
+          ),
+        );
+      }
+    }
+    await _dailyBridge.invokeMethod<void>('replaceSchedule', {
+      'key': key,
+      'entries': entries,
+    });
+    debugPrint('[DAILY] Stored ${entries.length} local-time slots.');
+  }
+
+  static void Function(String sermonId)? onMahubiriTap;
+
+  static Future<void> createMahubiriChannel() async {
+    await _notifications
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.createNotificationChannel(
+          const AndroidNotificationChannel(
+            'mahubiri_new_sermons',
+            'Mahubiri mapya',
+            description: 'Arifa za mahubiri mapya',
+            importance: Importance.high,
+          ),
+        );
+  }
+
+  static Future<void> showMahubiriNotification({
+    required String sermonId,
+    required String title,
+    required String body,
+  }) async {
+    // Separate ID range from the existing daily Bible and Je, Wajua? schedules.
+    final id =
+        1000000000 +
+        int.parse(sermonId.substring(0, 8), radix: 16) % 1000000000;
+    await _notifications.show(
+      id,
+      title,
+      body,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          'mahubiri_new_sermons',
+          'Mahubiri mapya',
+          channelDescription: 'Arifa za mahubiri mapya',
+          importance: Importance.high,
+          priority: Priority.high,
+          color: _notificationAccent,
+          styleInformation: BigTextStyleInformation(body),
+        ),
+      ),
+      payload: 'MB|$sermonId',
+    );
+  }
+
   static bool _permissionRequestInProgress = false;
 
   static void Function(DailyVerseNotificationTarget target)? onNotificationTap;
@@ -53,10 +174,6 @@ class DailyVerseNotificationService {
 
   static NotificationDetails _notificationDetails(String body) {
     return NotificationDetails(
-      iOS: const DarwinNotificationDetails(
-        presentAlert: true,
-        presentSound: true,
-      ),
       android: AndroidNotificationDetails(
         _channelId,
         _channelName,
@@ -81,25 +198,13 @@ class DailyVerseNotificationService {
     const AndroidInitializationSettings androidSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    final InitializationSettings initializationSettings =
+    const InitializationSettings initializationSettings =
         InitializationSettings(
           android: androidSettings,
           iOS: DarwinInitializationSettings(
             requestAlertPermission: false,
             requestBadgePermission: false,
             requestSoundPermission: false,
-            notificationCategories: [
-              DarwinNotificationCategory(
-                'je_wajua_category',
-                actions: [
-                  DarwinNotificationAction.plain(
-                    'je_wajua_read',
-                    'Soma Andiko',
-                    options: {DarwinNotificationActionOption.foreground},
-                  ),
-                ],
-              ),
-            ],
           ),
         );
 
@@ -113,6 +218,24 @@ class DailyVerseNotificationService {
 
     if (launchDetails?.didNotificationLaunchApp ?? false) {
       _storeOrOpenPayload(launchDetails?.notificationResponse?.payload);
+    }
+
+    if (_nativeAndroid) {
+      _dailyBridge.setMethodCallHandler((call) async {
+        if (call.method == 'onTap' && call.arguments is String) {
+          _storeOrOpenPayload(call.arguments as String);
+        }
+      });
+      try {
+        final payload = await _dailyBridge.invokeMethod<String>(
+          'takePendingTap',
+        );
+        _storeOrOpenPayload(payload);
+      } on MissingPluginException {
+        debugPrint('[DAILY] Native scheduler not installed.');
+      } on PlatformException catch (error) {
+        debugPrint('[DAILY] Native tap initialization failed: ${error.code}');
+      }
     }
 
     await _requestNotificationPermission();
@@ -136,15 +259,6 @@ class DailyVerseNotificationService {
               >();
 
       await androidPlugin?.requestNotificationsPermission();
-      final iosPlugin = _notifications
-          .resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin
-          >();
-      await iosPlugin?.requestPermissions(
-        alert: true,
-        badge: false,
-        sound: true,
-      );
     } on PlatformException catch (error) {
       if (error.code != 'permissionRequestInProgress') {
         rethrow;
@@ -164,6 +278,10 @@ class DailyVerseNotificationService {
       return;
     }
 
+    if (payload.startsWith('MB|')) {
+      onMahubiriTap?.call(payload.substring(3));
+      return;
+    }
     if (payload.startsWith('JW|')) {
       final String discoveryId = payload.substring(3);
       for (final JeWajuaDiscovery discovery
@@ -244,11 +362,6 @@ class DailyVerseNotificationService {
 
   static NotificationDetails _jeWajuaNotificationDetails(String body) {
     return NotificationDetails(
-      iOS: const DarwinNotificationDetails(
-        presentAlert: true,
-        presentSound: true,
-        categoryIdentifier: 'je_wajua_category',
-      ),
       android: AndroidNotificationDetails(
         'je_wajua_channel',
         'Je, Wajua?',
@@ -278,11 +391,15 @@ class DailyVerseNotificationService {
         '📖 $references';
   }
 
-  /// Schedule one Je, Wajua? discovery per day at 12:00 noon.
+  /// Schedule one Je, Wajua? discovery per day at 13:00.
   /// Rebuilds its own schedule without cancelling Neno la Leo notifications.
   static Future<void> scheduleJeWajuaNotifications({
     int daysToSchedule = 30,
   }) async {
+    if (_nativeAndroid) {
+      await _refreshAndroidSchedule();
+      return;
+    }
     if (!_initialized) {
       await initialize();
     }
@@ -310,7 +427,7 @@ class DailyVerseNotificationService {
 
     for (int i = 0; i < daysToSchedule; i++) {
       final DateTime date = DateTime(now.year, now.month, now.day + i);
-      final DateTime noon = DateTime(date.year, date.month, date.day, 12);
+      final DateTime noon = DateTime(date.year, date.month, date.day, 13);
       if (!noon.isAfter(now)) {
         continue;
       }
@@ -359,6 +476,10 @@ class DailyVerseNotificationService {
   static Future<void> scheduleDailyVerseNotifications({
     int daysToSchedule = 30,
   }) async {
+    if (_nativeAndroid) {
+      await _refreshAndroidSchedule();
+      return;
+    }
     // Remove previously scheduled Neno la Leo notifications before
     // rebuilding the schedule.
     await cancelScheduledDailyVerseNotifications();
@@ -455,6 +576,10 @@ class DailyVerseNotificationService {
 
   /// Cancel only the notification IDs reserved for Neno la Leo.
   static Future<void> cancelScheduledDailyVerseNotifications() async {
+    if (_nativeAndroid) {
+      await _dailyBridge.invokeMethod<void>('cancelDailyVerses');
+      return;
+    }
     final DateTime today = DateTime.now();
 
     // Clear the old once-daily IDs and the new twice-daily IDs.

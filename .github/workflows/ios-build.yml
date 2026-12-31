@@ -52,7 +52,7 @@ jobs:
         run: flutter test --no-pub
 
       - name: Prepare iOS build configuration
-        run: flutter build ios --config-only --release --no-codesign --no-pub
+        run: flutter build ios --config-only --release --no-codesign --no-pub --dart-define=MAHUBIRI_API_BASE=https://api.jifunzebiblia.com
 
       - name: Install CocoaPods dependencies
         working-directory: ios
@@ -161,7 +161,7 @@ jobs:
           flutter build ipa \
             --release \
             --no-pub \
-            --export-options-plist=ios/ExportOptions.plist
+            --export-options-plist=ios/ExportOptions.plist --dart-define=MAHUBIRI_API_BASE=https://api.jifunzebiblia.com
 
       - name: Verify signed IPA
         run: |

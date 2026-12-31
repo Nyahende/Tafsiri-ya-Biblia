@@ -2,541 +2,192 @@ import 'package:flutter/material.dart';
 
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
-
-  static const Color backgroundColor = Color(0xFFFAF9F6);
-  static const Color primaryBrown = Color(0xFF4E342E);
-  static const Color secondaryBrown = Color(0xFF795548);
-  static const Color gold = Color(0xFFD4A017);
-  static const Color lightGold = Color(0xFFFFF5D9);
+  static const _background = Color(0xFFFAF9F6);
+  static const _brown = Color(0xFF4E342E);
+  static const _secondary = Color(0xFF795548);
+  static const _gold = Color(0xFFD4A017);
+  static const _lightGold = Color(0xFFFFF5D9);
+  static const _sections = <(String, List<String>)>[
+    (
+      "1. Utangulizi",
+      [
+        "Jifunze Biblia ni programu inayotengenezwa na Michael Nyahende kwa Android na iOS. Sera hii inaeleza taarifa tunazopokea, madhumuni ya kuzitumia, tunapozihifadhi, tunapozishirikisha na namna unavyoweza kutumia haki zako za faragha.",
+      ],
+    ),
+    (
+      "2. Taarifa za msanidi",
+      [
+        "Jina la programu: Jifunze Biblia. Msanidi na mdhibiti wa taarifa: Michael Nyahende. Barua pepe rasmi ya msaada na masuala ya faragha: support@jifunzebiblia.com.",
+      ],
+    ),
+    (
+      "3. Taarifa tunazokusanya",
+      [
+        "Kusoma Biblia, kusikiliza Biblia na Tenzi za Rohoni, na kutazama Mafundisho hakuhitaji akaunti. Akaunti ni ya hiari na inatolewa kwa watu wenye umri wa miaka 18 au zaidi. Ukichagua kujisajili, tunapokea jina kamili, anuani ya barua pepe, nenosiri kwa ajili ya uthibitishaji wa akaunti, na uthibitisho wako kuwa una umri wa miaka 18 au zaidi. Mfumo huunda kumbukumbu za akaunti, uthibitishaji wa barua pepe na vipindi vya kuingia. Nenosiri huhifadhiwa kama thamani iliyochakatwa kwa njia ya hashing, si maandishi yanayosomeka.",
+        "Kwa akaunti zilizosajiliwa, tunahifadhi maoni, majibu ya maoni, alama za kupenda na video za Mafundisho zilizohifadhiwa. Huduma zinazotumia intaneti zinaweza kuchakata anwani ya IP, aina ya kifaa au kivinjari, muda na taarifa za maombi ya huduma, pamoja na vitambulisho vya arifa inapohitajika.",
+        "Hatuombi jinsia, mkoa wa makazi, tarehe kamili ya kuzaliwa, namba ya simu, mawasiliano ya kifaa au eneo sahihi la GPS kwa usajili.",
+      ],
+    ),
+    (
+      "4. Madhumuni ya matumizi ya taarifa",
+      [
+        "Tunatumia taarifa kuunda na kusimamia akaunti, kuthibitisha barua pepe, kuruhusu kuingia na kurejesha nenosiri, kutoa huduma ambazo umechagua, kuwezesha maoni na kuhifadhi video, kutoa msaada, kulinda huduma dhidi ya matumizi mabaya, na kutimiza wajibu unaotumika kisheria.",
+        "Tunachakata taarifa kwa ajili ya kutoa huduma ulizoomba, kwa madhumuni halali ya usalama na uendeshaji, kwa ridhaa inapohitajika, na pale sheria inapotutaka. Matumizi ya Biblia na maoni yanaweza kufichua imani ya kidini. Hatutengenezi wasifu wa imani ya mtumiaji kwa madhumuni ya matangazo, masoko au uuzaji wa taarifa.",
+      ],
+    ),
+    (
+      "5. Taarifa zinazohifadhiwa kwenye kifaa",
+      [
+        "Programu inaweza kuhifadhi kwenye kifaa: sehemu uliyoishia kusoma, mistari ya Biblia uliyohifadhi, mapendeleo ya usomaji na usikilizaji, historia ya sauti na video, nafasi uliyoishia kutazama Mafundisho, faili za sauti zilizopakuliwa, mipangilio ya arifa na nakala za muda za maudhui. Vitambulisho vya kipindi cha kuingia vinaweza kuhifadhiwa kwa njia salama kwenye kifaa.",
+        "Historia ya utazamaji na nafasi ya kuendelea kutazama hutumika kwenye kifaa hata bila akaunti. Video zilizohifadhiwa na alama za kupenda zinazohusishwa na akaunti ni tofauti na kumbukumbu hizo za ndani. Nakala za akiba za kifaa zinaweza kutegemea mipangilio ya Android au iOS.",
+      ],
+    ),
+    (
+      "6. Huduma za wahusika wengine",
+      [
+        "Tunatumia watoa huduma wanaotusaidia kutoa na kulinda huduma: Render kwa seva na hifadhidata ya akaunti; Cloudflare, ikiwemo R2 na Stream, kwa usambazaji wa sauti, picha na video; Firebase Cloud Messaging kwa arifa za Mafundisho; Brevo kwa barua za uthibitishaji wa akaunti na urejeshaji wa nenosiri; na Cloudflare Email Routing pamoja na Gmail kwa kupokea na kushughulikia maombi ya msaada.",
+        "Watoa huduma wanaweza kuchakata taarifa zinazohitajika kutekeleza huduma zao. Hatuuzi taarifa binafsi wala kuzitumia kwa matangazo yanayolenga watumiaji. Taarifa zinaweza kushughulikiwa nje ya Tanzania kulingana na miundombinu ya watoa huduma; uchakataji na uhamishaji huo unapaswa kufuata masharti ya kisheria yanayotumika. Tunatoa taarifa kwa mamlaka pale tunapotakiwa kisheria.",
+      ],
+    ),
+    (
+      "7. Maudhui na maoni ya watumiaji",
+      [
+        "Unapochapisha maoni au jibu katika Mafundisho, jina lako la akaunti, maoni yako na taarifa za muda wa uchapishaji vinaweza kuonekana kwa watumiaji wengine, hata wasiokuwa na akaunti. Usichapishe nenosiri, anuani ya makazi, namba ya simu, taarifa binafsi za mtu mwingine au taarifa nyeti ambazo hutaki ziwe wazi. Maoni yanaweza kukaguliwa au kuondolewa kwa usalama na uendeshaji wa huduma. Unaposhiriki maudhui kupitia programu nyingine, huduma hiyo pia hufuata sera yake.",
+        "Kwa taarifa nyeti unazochagua kuwasilisha, tunazitumia kwa madhumuni ya huduma husika tu, kwa mujibu wa sheria na ridhaa inapohitajika.",
+      ],
+    ),
+    (
+      "8. Arifa",
+      [
+        "Neno la Leo na Je, Wajua? hutumia arifa zinazopangwa kwenye kifaa. Arifa za Mafundisho mapya hutumia Firebase Cloud Messaging, ambayo inaweza kushughulikia kitambulisho cha usakinishaji, tokeni ya arifa na uanachama wa mada ya arifa ili kufikisha ujumbe. Unaweza kudhibiti arifa kupitia mipangilio ya programu inapopatikana na mipangilio ya kifaa. Kuzimwa kwa arifa hakufuti akaunti.",
+      ],
+    ),
+    (
+      "9. Usalama wa taarifa",
+      [
+        "Tunatumia HTTPS kwa mawasiliano ya huduma zetu za intaneti, hashing kwa nywila za akaunti na tokeni zinazotumika kusimamia vipindi vya kuingia. Tunachukua hatua zinazofaa kulinda upatikanaji wa taarifa dhidi ya matumizi yasiyoidhinishwa. Hakuna mfumo wa kielektroniki unaoweza kuhakikisha usalama kamili. Usitume nenosiri au msimbo wa uthibitishaji kupitia barua pepe ya msaada.",
+      ],
+    ),
+    (
+      "10. Uhifadhi wa taarifa",
+      [
+        "Taarifa za akaunti huhifadhiwa wakati akaunti inapotumika na hadi ombi la ufutaji linapotekelezwa. Tokeni na misimbo ya uthibitishaji ina muda wa matumizi uliowekwa na mfumo. Taarifa za mawasiliano ya msaada na kumbukumbu za kiufundi huhifadhiwa kwa muda unaohitajika kushughulikia ombi, kulinda huduma na kutimiza wajibu halali. Nakala za akiba na kumbukumbu za watoa huduma zinaweza kubaki kwa muda wa mzunguko wa uhifadhi unaotumika. Taarifa zinazohitajika kisheria kuhifadhiwa zitatengwa kwa madhumuni hayo na kufutwa pale sababu ya uhifadhi inapokwisha.",
+        "Kufuta programu kwenye kifaa hakufuti akaunti au taarifa zilizohifadhiwa kwenye seva.",
+      ],
+    ),
+    (
+      "11. Haki za mtumiaji",
+      [
+        "Unaweza kuomba kupata taarifa zako, kusahihisha taarifa zisizo sahihi, kufuta taarifa binafsi, kupinga au kuomba kikomo cha uchakataji, au kuondoa ridhaa pale uchakataji unapotegemea ridhaa, kwa mujibu wa sheria inayotumika. Kwa maombi hayo, wasiliana nasi kupitia support@jifunzebiblia.com. Tunaweza kuhitaji kuthibitisha utambulisho wako kwa njia inayolingana na ombi. Pia unaweza kuwasilisha malalamiko kwa Tume ya Ulinzi wa Taarifa Binafsi ya Tanzania (PDPC) pale inapohusika.",
+      ],
+    ),
+    (
+      "12. Ufutaji wa akaunti na taarifa binafsi",
+      [
+        "Ndani ya programu: fungua Mafundisho, ingia kwenye akaunti yako, nenda kwenye wasifu na uchague Futa akaunti. Thibitisha nenosiri lako na ombi la ufutaji.",
+        "Bila programu: tuma barua pepe kwa support@jifunzebiblia.com kutoka kwenye anuani iliyohusishwa na akaunti yako, ukiweka kichwa “Ombi la Kufuta Akaunti — Jifunze Biblia”. Omba kufutwa kwa akaunti na taarifa zake. Usitume nenosiri au msimbo wa uthibitishaji. Tutathibitisha ombi na kukujulisha baada ya kulishughulikia.",
+        "Ufutaji huondoa akaunti na taarifa zake zinazohusishwa katika hifadhidata inayotumika, ikiwemo jina, barua pepe, nenosiri lililohifadhiwa kwa hashing, vipindi vya kuingia, tokeni za uthibitishaji, alama za kupenda, video zilizohifadhiwa na maoni au majibu yanayohusiana na akaunti. Uhifadhi wowote unaohitajika kwa sababu halali umeelezwa katika sehemu ya 10. Kumbukumbu zilizoko kwenye kifaa, kama mistari ya Biblia na sauti zilizopakuliwa, zinaweza kuhitaji kufutwa kwenye mipangilio ya kifaa au kwa kuondoa programu.",
+      ],
+    ),
+    (
+      "13. Faragha ya watoto",
+      [
+        "Watu wa rika mbalimbali wanaweza kusoma na kusikiliza Biblia, kusikiliza Tenzi za Rohoni na kutazama Mafundisho bila akaunti. Usajili wa akaunti na uchapishaji wa maoni unaruhusiwa tu kwa watu wenye umri wa miaka 18 au zaidi. Tunahitaji uthibitisho wa sifa hiyo wakati wa usajili, bila kuomba tarehe kamili ya kuzaliwa.",
+        "Hatukusudii kupokea taarifa za usajili kutoka kwa watoto. Ikiwa tutabaini kuwa mtoto amefungua akaunti, tutashughulikia ufutaji wa akaunti na taarifa zake kwa mujibu wa sheria. Wazazi au walezi wanaweza kutujulisha kupitia barua pepe ya msaada. Matumizi yasiyo ya akaunti bado yanaweza kuhusisha taarifa za kiufundi zinazohitajika kutoa maudhui na arifa, kama ilivyoelezwa hapo juu.",
+      ],
+    ),
+    (
+      "14. Mabadiliko ya sera",
+      [
+        "Sera hii inaweza kusasishwa kutokana na mabadiliko ya huduma, teknolojia au sheria zinazotumika. Toleo lililosasishwa na tarehe yake litawekwa kwenye ukurasa rasmi wa sera. Pale inapohitajika, tutawajulisha watumiaji kuhusu mabadiliko muhimu na kuomba ridhaa upya.",
+      ],
+    ),
+    (
+      "15. Mawasiliano",
+      [
+        "Kwa maswali, malalamiko, maombi ya haki za faragha, au maombi ya ufutaji wa akaunti, wasiliana na Michael Nyahende, msanidi wa Jifunze Biblia, kupitia support@jifunzebiblia.com.",
+      ],
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: _background,
       appBar: AppBar(
-        backgroundColor: backgroundColor,
+        backgroundColor: _background,
+        foregroundColor: _brown,
         surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back_rounded, color: primaryBrown),
-        ),
-        title: const Text(
-          'Sera ya Faragha',
-          style: TextStyle(
-            color: primaryBrown,
-            fontSize: 21,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        title: const Text('Sera ya Faragha'),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 35),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(),
-              const SizedBox(height: 20),
-              _buildIntroductionCard(),
-              const SizedBox(height: 18),
-              _buildAppDetailsCard(),
-              const SizedBox(height: 18),
-              _buildSection(
-                number: '1',
-                title: 'Ukusanyaji wa Taarifa',
-                children: const [
-                  Text(
-                    'Jifunze biblia imeundwa kwa ajili ya kusoma na kujifunza '
-                    'Biblia pamoja na huduma nyingine zinazohusiana na maudhui '
-                    'ya Biblia.',
-                    style: _bodyStyle,
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'Programu haihitaji mtumiaji kufungua akaunti au kutoa '
-                    'taarifa binafsi ili kutumia huduma zake kuu.',
-                    style: _bodyStyle,
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'Mtumiaji hahitajiki kutoa taarifa kama:',
-                    style: _bodyStyle,
-                  ),
-                  SizedBox(height: 8),
-                  _BulletList(
-                    items: [
-                      'Jina',
-                      'Anwani ya barua pepe',
-                      'Namba ya simu',
-                      'Eneo alipo (Location)',
-                      'Orodha ya mawasiliano (Contacts)',
-                      'Picha au faili binafsi',
-                    ],
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'Taarifa binafsi ambazo hazikusanywi na programu '
-                    'hazihifadhiwi kwenye seva za msanidi.',
-                    style: _bodyStyle,
-                  ),
-                ],
+          children: [
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: _lightGold,
+                borderRadius: BorderRadius.circular(24),
               ),
-              const SizedBox(height: 18),
-              _buildSection(
-                number: '2',
-                title: 'Taarifa Zinazohifadhiwa Kwenye Kifaa Chako',
-                children: const [
-                  Text(
-                    'Ili kuboresha matumizi ya programu, Jifunze biblia inaweza '
-                    'kuhifadhi baadhi ya taarifa moja kwa moja kwenye kifaa cha '
-                    'mtumiaji, kama vile:',
-                    style: _bodyStyle,
-                  ),
-                  SizedBox(height: 8),
-                  _BulletList(
-                    items: [
-                      'Sehemu uliyoishia kusoma Biblia',
-                      'Mistari ya Biblia uliyohifadhi (Bookmarks)',
-                      'Baadhi ya mipangilio ya programu',
-                    ],
-                  ),
+              child: const Column(
+                children: [
+                  Icon(Icons.privacy_tip_outlined, color: _gold, size: 48),
                   SizedBox(height: 12),
                   Text(
-                    'Taarifa hizi hutumika kusaidia utendaji wa programu na '
-                    'hazikusanywi moja kwa moja na Michael Nyahende kwa '
-                    'madhumuni ya biashara, matangazo au uuzaji wa taarifa.',
-                    style: _bodyStyle,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              _buildSection(
-                number: '3',
-                title: 'Matumizi ya Intaneti',
-                children: const [
-                  Text(
-                    'Huduma kuu za kusoma Biblia ndani ya Jifunze biblia '
-                    'zimeundwa kufanya kazi bila kuhitaji mtumiaji kutoa '
-                    'taarifa binafsi kupitia intaneti.',
-                    style: _bodyStyle,
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'Ikiwa huduma mpya zinazohitaji intaneti au usindikaji wa '
-                    'taarifa zitaongezwa katika matoleo yajayo, Sera hii ya '
-                    'Faragha itasasishwa inapohitajika ili kueleza jinsi '
-                    'taarifa hizo zitakavyoshughulikiwa.',
-                    style: _bodyStyle,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              _buildSection(
-                number: '4',
-                title: 'Matumizi na Ushirikishaji wa Taarifa',
-                children: const [
-                  Text(
-                    'Michael Nyahende hauzi taarifa binafsi za watumiaji wa '
-                    'Jifunze biblia wala kuzitumia kwa madhumuni ya matangazo '
-                    'au masoko.',
-                    style: _bodyStyle,
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'Taarifa zozote zinazohifadhiwa ndani ya kifaa kwa ajili '
-                    'ya utendaji wa programu hutumika kutoa au kuboresha '
-                    'huduma za programu.',
-                    style: _bodyStyle,
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'Ikiwa programu itatumia huduma za mfumo wa Android au '
-                    'huduma nyingine za wahusika wengine katika matoleo '
-                    'yajayo, sera hii itasasishwa inapohitajika ili kueleza '
-                    'matumizi hayo.',
-                    style: _bodyStyle,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              _buildSection(
-                number: '5',
-                title: 'Arifa (Notifications)',
-                children: const [
-                  Text(
-                    'Jifunze biblia inaweza kutuma arifa zinazohusiana na '
-                    'maudhui ya Biblia, ikiwemo huduma kama Neno la Leo.',
-                    style: _bodyStyle,
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'Ruhusa ya kupokea arifa inadhibitiwa kupitia mfumo wa '
-                    'Android na mipangilio ya kifaa cha mtumiaji. Mtumiaji '
-                    'anaweza kuzima arifa kupitia mipangilio ya kifaa chake.',
-                    style: _bodyStyle,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              _buildSection(
-                number: '6',
-                title: 'Usalama wa Taarifa',
-                children: const [
-                  Text(
-                    'Jifunze biblia imeundwa kwa kuzingatia faragha ya '
-                    'mtumiaji na kupunguza ukusanyaji usio wa lazima wa '
-                    'taarifa binafsi.',
-                    style: _bodyStyle,
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'Hatua zinazofaa huchukuliwa kulinda taarifa '
-                    'zinazoshughulikiwa na programu. Hata hivyo, hakuna mfumo '
-                    'wa kielektroniki unaoweza kuhakikishiwa kuwa salama kwa '
-                    'asilimia 100.',
-                    style: _bodyStyle,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              _buildSection(
-                number: '7',
-                title: 'Uhifadhi na Ufutaji wa Taarifa',
-                children: const [
-                  Text(
-                    'Jifunze biblia haihitaji akaunti ya mtumiaji kwa ajili '
-                    'ya huduma zake kuu. Kwa hiyo, taarifa binafsi ambazo '
-                    'hazikusanywi na msanidi hazihifadhiwi kwenye seva za '
-                    'msanidi.',
-                    style: _bodyStyle,
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'Taarifa zinazohifadhiwa ndani ya kifaa na programu '
-                    'zinaweza kuondolewa kwa kufuta data ya programu kupitia '
-                    'mipangilio ya kifaa au kwa kuiondoa (uninstall) programu.',
-                    style: _bodyStyle,
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'Kwa swali au ombi lolote kuhusu faragha au taarifa '
-                    'zinazohusiana na Jifunze biblia, mtumiaji anaweza '
-                    'kuwasiliana na msanidi kupitia anuani ya barua pepe '
-                    'iliyotolewa katika sera hii.',
-                    style: _bodyStyle,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              _buildSection(
-                number: '8',
-                title: 'Faragha ya Watoto',
-                children: const [
-                  Text(
-                    'Jifunze biblia inaweza kutumiwa na watu wa rika '
-                    'mbalimbali, ikiwemo watoto.',
-                    style: _bodyStyle,
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'Programu haikusudii kukusanya taarifa binafsi za watoto. '
-                    'Ikiwa msanidi atatambua kuwa taarifa binafsi za mtoto '
-                    'zimekusanywa kinyume na sera hii au masharti yanayotumika, '
-                    'hatua zinazofaa zitachukuliwa kushughulikia au kuondoa '
-                    'taarifa hizo.',
-                    style: _bodyStyle,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              _buildSection(
-                number: '9',
-                title: 'Mabadiliko ya Sera Hii',
-                children: const [
-                  Text(
-                    'Sera hii inaweza kusasishwa mara kwa mara kutokana na '
-                    'maboresho ya Jifunze biblia, mabadiliko ya huduma zake, '
-                    'au mahitaji yanayotumika ya faragha.',
-                    style: _bodyStyle,
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'Toleo lililosasishwa la sera litawekwa kwenye ukurasa '
-                    'huu na tarehe ya mwisho ya kusasishwa itaonyeshwa.',
-                    style: _bodyStyle,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              _buildSection(
-                number: '10',
-                title: 'Mawasiliano',
-                children: const [
-                  Text(
-                    'Kwa maswali, maoni, au maombi yanayohusiana na faragha, '
-                    'matumizi ya taarifa, au programu ya Jifunze biblia, '
-                    'wasiliana na:',
-                    style: _bodyStyle,
-                  ),
-                  SizedBox(height: 14),
-                  Text(
-                    'Michael Nyahende',
+                    'Sera ya Faragha ya Jifunze Biblia',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: primaryBrown,
-                      fontSize: 16,
+                      color: _brown,
+                      fontSize: 24,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  SizedBox(height: 4),
-                  Text('Msanidi wa Jifunze biblia', style: _bodyStyle),
-                  SizedBox(height: 6),
-                  SelectableText(
-                    'Barua pepe: michaelnyahende8@gmail.com',
-                    style: TextStyle(
-                      color: secondaryBrown,
-                      fontSize: 15,
-                      height: 1.5,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  SizedBox(height: 8),
+                  Text(
+                    'Toleo la sera: Account Privacy v1',
+                    style: TextStyle(color: _secondary),
                   ),
                 ],
               ),
-              const SizedBox(height: 22),
-              const Center(
+            ),
+            for (final section in _sections)
+              Container(
+                margin: const EdgeInsets.only(top: 18),
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: _brown.withValues(alpha: 0.09)),
+                ),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Mwisho kusasishwa: 2 Oktoba 2026',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: secondaryBrown,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                      section.$1,
+                      style: const TextStyle(
+                        color: _brown,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    SizedBox(height: 8),
-                    Text(
-                      '© 2026 Jifunze biblia. Haki zote zimehifadhiwa.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: secondaryBrown, fontSize: 13),
-                    ),
+                    for (final paragraph in section.$2) ...[
+                      const SizedBox(height: 12),
+                      SelectableText(
+                        paragraph,
+                        style: const TextStyle(
+                          color: _secondary,
+                          fontSize: 15,
+                          height: 1.6,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
-            ],
-          ),
+          ],
         ),
       ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: lightGold,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: gold.withValues(alpha: 0.22)),
-      ),
-      child: const Column(
-        children: [
-          CircleAvatar(
-            radius: 36,
-            backgroundColor: Colors.white,
-            child: Icon(Icons.privacy_tip_outlined, size: 38, color: gold),
-          ),
-          SizedBox(height: 16),
-          Text(
-            'Sera ya Faragha ya Jifunze biblia',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: primaryBrown,
-              fontSize: 24,
-              height: 1.25,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          SizedBox(height: 10),
-          Text(
-            'Tarehe ya Kuanza Kutumika: 2 Oktoba 2026',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: secondaryBrown,
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildIntroductionCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: primaryBrown.withValues(alpha: 0.08)),
-      ),
-      child: const Text(
-        'Karibu kwenye Jifunze biblia.\n\n'
-        'Sera hii ya Faragha inatumika kwa programu ya Android inayoitwa '
-        'Jifunze biblia, iliyotengenezwa na kuchapishwa na Michael Nyahende.\n\n'
-        'Tunathamini faragha yako na tumejitolea kuhakikisha kuwa taarifa za '
-        'watumiaji zinalindwa. Sera hii inaeleza jinsi programu ya Jifunze '
-        'biblia inavyoshughulikia taarifa na data za watumiaji.',
-        style: _bodyStyle,
-      ),
-    );
-  }
-
-  Widget _buildAppDetailsCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: lightGold,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: gold.withValues(alpha: 0.22)),
-      ),
-      child: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Taarifa za Programu na Msanidi',
-            style: TextStyle(
-              color: primaryBrown,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          SizedBox(height: 14),
-          Text(
-            'Jina la programu: Jifunze biblia\n'
-            'Msanidi: Michael Nyahende\n'
-            'Package name: com.nyahende.tafsiriyabiblia\n'
-            'Barua pepe: michaelnyahende8@gmail.com',
-            style: _bodyStyle,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSection({
-    required String number,
-    required String title,
-    required List<Widget> children,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: primaryBrown.withValues(alpha: 0.08)),
-        boxShadow: [
-          BoxShadow(
-            color: primaryBrown.withValues(alpha: 0.04),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: lightGold,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  number,
-                  style: const TextStyle(
-                    color: gold,
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    color: primaryBrown,
-                    fontSize: 18,
-                    height: 1.3,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          ...children,
-        ],
-      ),
-    );
-  }
-
-  static const TextStyle _bodyStyle = TextStyle(
-    color: secondaryBrown,
-    fontSize: 15,
-    height: 1.6,
-  );
-}
-
-class _BulletList extends StatelessWidget {
-  const _BulletList({required this.items});
-
-  final List<String> items;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: items
-          .map(
-            (item) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 8),
-                    child: Icon(
-                      Icons.circle,
-                      size: 6,
-                      color: PrivacyPolicyScreen.gold,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      item,
-                      style: const TextStyle(
-                        color: PrivacyPolicyScreen.secondaryBrown,
-                        fontSize: 15,
-                        height: 1.5,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          )
-          .toList(),
     );
   }
 }

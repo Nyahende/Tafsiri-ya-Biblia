@@ -1,7 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '/screens/books_screen.dart';
-import '/screens/saved_verses_screen.dart';
+import 'mahubiri_profile_screen.dart';
 import '/screens/verse_reading_screen.dart';
 import '/services/bible_service.dart';
 import '/services/reading_progress_service.dart';
@@ -10,6 +12,10 @@ import '../../screens/about_screen.dart';
 import 'bible_search_screen.dart';
 import 'tenzi_screen.dart';
 import 'audio_bible_screen.dart';
+import 'mahubiri_screen.dart';
+import '../models/sermon.dart';
+import '../services/mahubiri_api.dart';
+import 'mahubiri_widgets.dart' show CachedSermonImage;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -18,13 +24,18 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   static const Color backgroundColor = Color(0xFFFAF9F6);
   static const Color primaryBrown = Color(0xFF4E342E);
   static const Color secondaryBrown = Color(0xFF795548);
   static const Color gold = Color(0xFFD4A017);
   static const Color lightGold = Color(0xFFFFF5D9);
   static const Color cardColor = Color(0xFFFFFDF8);
+
+  final MahubiriApi _mahubiriApi = MahubiriApi();
+  Sermon? _latestSermon;
+  int _latestRequest = 0;
+  DateTime? _lastLatestRequest;
 
   ReadingProgress? _readingProgress;
   DailyBibleVerse? _verseOfTheDay;
@@ -37,11 +48,63 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadHomeData();
   }
 
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _latestRequest++;
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    final last = _lastLatestRequest;
+    if (last == null ||
+        DateTime.now().difference(last) >= const Duration(minutes: 1)) {
+      unawaited(_loadLatestSermon());
+    }
+  }
+
   Future<void> _loadHomeData() async {
+    // The network teaser must never delay the offline Bible home screen.
+    unawaited(_loadLatestSermon());
     await Future.wait([_loadReadingProgress(), _loadVerseOfTheDay()]);
+  }
+
+  Future<void> _loadLatestSermon() async {
+    if (!mounted) return;
+    final request = ++_latestRequest;
+    _lastLatestRequest = DateTime.now();
+    try {
+      final cached = await _mahubiriApi.cachedLatestSermon();
+      if (!mounted || request != _latestRequest) return;
+      if (cached != null && _latestSermon == null) {
+        setState(() => _latestSermon = cached);
+      }
+      final sermon = await _mahubiriApi.latestSermon();
+      if (!mounted || request != _latestRequest) return;
+      setState(() => _latestSermon = sermon);
+    } catch (_) {
+      if (!mounted || request != _latestRequest) return;
+      // Keep the last available cover when the network is temporarily offline.
+    }
+  }
+
+  Future<void> _openMahubiri() async {
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => MahubiriScreen(api: _mahubiriApi),
+      ),
+    );
+    if (mounted) {
+      unawaited(_loadLatestSermon());
+      unawaited(_loadReadingProgress());
+    }
   }
 
   Future<void> _loadReadingProgress() async {
@@ -148,15 +211,6 @@ class _HomeScreenState extends State<HomeScreen> {
     await _loadReadingProgress();
   }
 
-  void _showComingSoon(String section) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$section inakuja hivi karibuni.'),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -185,50 +239,26 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 12),
                 _buildContinueReadingCard(),
-                const SizedBox(height: 28),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                  childAspectRatio: 1.15,
-                  children: [
-                    FeatureCard(
-                      icon: Icons.menu_book_rounded,
-                      title: 'Soma Biblia',
-                      onTap: _openBible,
-                    ),
-                    FeatureCard(
-                      icon: Icons.headphones_rounded,
-                      title: 'Sikiliza Biblia',
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const AudioBibleScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    FeatureCard(
-                      icon: Icons.library_music_rounded,
-                      title: 'Tenzi za Rohoni',
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const TenziScreen(),
-                          ),
-                        );
-                      },
-                    ),
-                    FeatureCard(
-                      icon: Icons.ondemand_video_rounded,
-                      title: 'Video za Biblia',
-                      onTap: () => _showComingSoon('Video za Biblia'),
-                    ),
-                  ],
+                const SizedBox(height: 14),
+                HomeFeatureSection(
+                  sermon: _latestSermon,
+                  api: _mahubiriApi,
+                  onTenzi: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const TenziScreen()),
+                    );
+                  },
+                  onRead: _openBible,
+                  onListen: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const AudioBibleScreen(),
+                      ),
+                    );
+                  },
+                  onTeachings: _openMahubiri,
                 ),
                 const SizedBox(height: 14),
                 _buildDictionaryCard(),
@@ -289,17 +319,17 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
 
         IconButton(
-          tooltip: 'Mistari Iliyohifadhiwa',
+          tooltip: 'Wasifu',
           visualDensity: VisualDensity.compact,
           padding: const EdgeInsets.all(8),
           constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
           onPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const SavedVersesScreen()),
+              MaterialPageRoute(builder: (_) => const MahubiriProfileScreen()),
             );
           },
-          icon: const Icon(Icons.bookmark_rounded, color: gold, size: 22),
+          icon: const Icon(Icons.person_outline_rounded, color: gold, size: 24),
         ),
       ],
     );
@@ -541,67 +571,16 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildDictionaryCard() {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const DictionaryScreen()),
-          );
-        },
-        borderRadius: BorderRadius.circular(20),
-        child: Ink(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: gold.withValues(alpha: 0.30)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: const Row(
-            children: [
-              CircleAvatar(
-                radius: 25,
-                backgroundColor: lightGold,
-                child: Icon(Icons.library_books_rounded, color: gold, size: 28),
-              ),
-              SizedBox(width: 15),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Kamusi ya Biblia',
-                      style: TextStyle(
-                        color: primaryBrown,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      'Tafuta watu, maeneo, vitu na maana za maneno.',
-                      style: TextStyle(
-                        color: secondaryBrown,
-                        fontSize: 13,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.arrow_forward_ios_rounded, color: gold, size: 18),
-            ],
-          ),
-        ),
-      ),
+    return _HorizontalFeatureCard(
+      icon: Icons.library_books_rounded,
+      title: 'Kamusi ya Biblia',
+      description: 'Tafuta watu, maeneo, vitu na maana za maneno.',
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const DictionaryScreen()),
+        );
+      },
     );
   }
 
@@ -671,6 +650,148 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
+/// The three primary home rows, independent of loading and navigation.
+class HomeFeatureSection extends StatelessWidget {
+  const HomeFeatureSection({
+    required this.sermon,
+    required this.api,
+    required this.onTenzi,
+    required this.onRead,
+    required this.onListen,
+    required this.onTeachings,
+    super.key,
+  });
+
+  final Sermon? sermon;
+  final MahubiriApi api;
+  final VoidCallback onTenzi;
+  final VoidCallback onRead;
+  final VoidCallback onListen;
+  final VoidCallback onTeachings;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _HorizontalFeatureCard(
+          icon: Icons.library_music_rounded,
+          title: 'Tenzi za Rohoni',
+          description: 'Soma na sikiliza nyimbo za rohoni.',
+          onTap: onTenzi,
+        ),
+        const SizedBox(height: 14),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: FeatureCard(
+                  icon: Icons.menu_book_rounded,
+                  title: 'Soma Biblia',
+                  onTap: onRead,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: FeatureCard(
+                  icon: Icons.headphones_rounded,
+                  title: 'Sikiliza Biblia',
+                  onTap: onListen,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        _LatestSermonCard(sermon: sermon, api: api, onTap: onTeachings),
+      ],
+    );
+  }
+}
+
+/// Shared by Tenzi and Kamusi to keep their visual treatment identical.
+class _HorizontalFeatureCard extends StatelessWidget {
+  const _HorizontalFeatureCard({
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String description;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Ink(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+          decoration: BoxDecoration(
+            color: _HomeScreenState.cardColor,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: _HomeScreenState.gold.withValues(alpha: 0.30),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 25,
+                backgroundColor: _HomeScreenState.lightGold,
+                child: Icon(icon, color: _HomeScreenState.gold, size: 28),
+              ),
+              const SizedBox(width: 15),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: _HomeScreenState.primaryBrown,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      description,
+                      style: const TextStyle(
+                        color: _HomeScreenState.secondaryBrown,
+                        fontSize: 13,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: _HomeScreenState.gold,
+                size: 18,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class FeatureCard extends StatelessWidget {
   const FeatureCard({
     required this.icon,
@@ -709,20 +830,12 @@ class FeatureCard extends StatelessWidget {
             ],
           ),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 51,
-                  height: 51,
-                  decoration: BoxDecoration(
-                    color: lightGold,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(icon, color: gold, size: 28),
-                ),
-                const SizedBox(height: 14),
+                Icon(icon, color: gold, size: 34),
+                const SizedBox(height: 8),
                 Text(
                   title,
                   textAlign: TextAlign.center,
@@ -736,6 +849,123 @@ class FeatureCard extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A full-width invitation to the teaching catalog, not a video player.
+/// Loading, offline and empty states keep the same generous card dimensions.
+class _LatestSermonCard extends StatelessWidget {
+  const _LatestSermonCard({
+    required this.sermon,
+    required this.api,
+    required this.onTap,
+  });
+
+  final Sermon? sermon;
+  final MahubiriApi api;
+  final VoidCallback onTap;
+
+  Widget _fallbackCover() {
+    return Image.asset(
+      'assets/images/mafundisho_startup.jpg',
+      fit: BoxFit.cover,
+      excludeFromSemantics: true,
+      errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFF4E342E)),
+    );
+  }
+
+  Widget _cover() {
+    final latest = sermon;
+    if (latest == null || !latest.hasThumbnail) return _fallbackCover();
+    return CachedSermonImage(
+      sermon: latest,
+      api: api,
+      fallback: _fallbackCover(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final latest = sermon;
+    return Material(
+      color: FeatureCard.cardColor,
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      elevation: 1,
+      child: Semantics(
+        button: true,
+        label: latest == null
+            ? 'Mafundisho'
+            : 'Mafundisho. Fundisho jipya: ${latest.title}',
+        excludeSemantics: true,
+        onTap: onTap,
+        child: Stack(
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      _cover(),
+                      Center(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.55),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const SizedBox(
+                            width: 54,
+                            height: 54,
+                            child: Icon(
+                              Icons.play_arrow_rounded,
+                              color: Colors.white,
+                              size: 34,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Mafundisho',
+                          style: TextStyle(
+                            color: FeatureCard.primaryBrown,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 20,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 10),
+                      Icon(
+                        Icons.play_circle_outline_rounded,
+                        color: FeatureCard.gold,
+                        size: 28,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            // The transparent interaction layer paints feedback above the cover.
+            Positioned.fill(
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(onTap: onTap, excludeFromSemantics: true),
+              ),
+            ),
+          ],
         ),
       ),
     );

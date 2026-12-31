@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -59,15 +60,43 @@ void main() {
     // Seed a verified recording before the service initializes, as if a
     // previous app session had downloaded it.
     await HttpOverrides.runWithHttpOverrides(() async {
-      final client = HttpClient()
-        ..connectionTimeout = const Duration(seconds: 25);
-      try {
-        final request = await client.getUrl(Uri.parse(track.audioUrl));
-        final response = await request.close();
-        expect(response.statusCode, HttpStatus.ok);
-        await response.pipe(target.openWrite());
-      } finally {
-        client.close(force: true);
+      for (var attempt = 1; attempt <= 2; attempt++) {
+        final client = HttpClient()
+          ..connectionTimeout = const Duration(seconds: 25);
+        try {
+          final request = await client
+              .getUrl(Uri.parse(track.audioUrl))
+              .timeout(const Duration(seconds: 30));
+          final response = await request.close().timeout(
+            const Duration(seconds: 30),
+          );
+          expect(response.statusCode, HttpStatus.ok);
+          final sink = target.openWrite();
+          try {
+            await for (final chunk in response.timeout(
+              const Duration(seconds: 30),
+            )) {
+              sink.add(chunk);
+            }
+            await sink.flush();
+          } finally {
+            await sink.close();
+          }
+          if (await target.length() != track.bytes) {
+            throw const HttpException('Incomplete seed response');
+          }
+          return;
+        } catch (error) {
+          if (attempt == 2 ||
+              (error is! TimeoutException &&
+                  error is! SocketException &&
+                  error is! HttpException)) {
+            rethrow;
+          }
+        } finally {
+          client.close(force: true);
+        }
+        if (await target.exists()) await target.delete();
       }
     }, RealHttpOverrides());
     expect(await target.length(), track.bytes);

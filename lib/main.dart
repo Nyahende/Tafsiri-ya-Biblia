@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 
 import 'screens/splash_screen.dart';
+import 'screens/sermon_detail_screen.dart';
+import 'services/mahubiri_api.dart';
+import 'services/mahubiri_push_service.dart';
 import 'screens/verse_reading_screen.dart';
 import 'services/daily_verse_notification_service.dart';
 import 'services/audio_bible_service.dart';
@@ -16,6 +18,15 @@ Future<void> main() async {
 
   await initializeAudioBibleService();
 
+  DailyVerseNotificationService.onMahubiriTap = MahubiriPushService.openSermon;
+  MahubiriPushService.onOpen = (sermonId) {
+    navigatorKey.currentState?.push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            SermonDetailScreen(sermonId: sermonId, api: MahubiriApi()),
+      ),
+    );
+  };
   await DailyVerseNotificationService.initialize();
 
   DailyVerseNotificationService.onNotificationTap =
@@ -91,6 +102,7 @@ Future<void> main() async {
   };
 
   runApp(const TafsiriYaBibliaApp());
+  unawaited(MahubiriPushService.initialize());
 
   // Refresh Neno la Leo first, then Je, Wajua? at noon.
   // Both features keep separate scheduled notification IDs.
@@ -103,7 +115,7 @@ Future<void> _scheduleNotificationsWithDiagnostics() async {
   debugPrint('[NOTIFICATIONS] Starting Neno la Leo scheduling...');
   try {
     await DailyVerseNotificationService.scheduleDailyVerseNotifications(
-      daysToSchedule: defaultTargetPlatform == TargetPlatform.iOS ? 20 : 30,
+      daysToSchedule: 30,
     );
     debugPrint('[NOTIFICATIONS] Neno la Leo scheduling completed.');
   } catch (error, stackTrace) {
@@ -114,7 +126,7 @@ Future<void> _scheduleNotificationsWithDiagnostics() async {
   debugPrint('[NOTIFICATIONS] Starting Je, Wajua? scheduling...');
   try {
     await DailyVerseNotificationService.scheduleJeWajuaNotifications(
-      daysToSchedule: defaultTargetPlatform == TargetPlatform.iOS ? 20 : 30,
+      daysToSchedule: 30,
     );
     debugPrint('[NOTIFICATIONS] Je, Wajua? scheduling completed.');
   } catch (error, stackTrace) {

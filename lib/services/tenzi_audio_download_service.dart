@@ -119,12 +119,8 @@ class TenziAudioDownloadService extends ChangeNotifier {
     // Reserve synchronously before any further await.
     _progress[key] = null;
     _cancelled.remove(key);
-    final client = HttpClient()
-      ..connectionTimeout = const Duration(seconds: 25);
-    _clients[key] = client;
     final target = _target(track);
     final partial = File('${target.path}.part');
-    IOSink? sink;
     notifyListeners();
     try {
       if (await _valid(target, track)) {
@@ -132,6 +128,63 @@ class TenziAudioDownloadService extends ChangeNotifier {
         return;
       }
       _downloaded.remove(key);
+      for (var attempt = 1; attempt <= 2; attempt++) {
+        _checkCancelled(key);
+        try {
+          await _transfer(track, partial);
+          _checkCancelled(key);
+          if (!await _valid(partial, track)) {
+            throw const FormatException('Recording checksum or size mismatch');
+          }
+          _checkCancelled(key);
+          if (await target.exists()) await target.delete();
+          _checkCancelled(key);
+          await partial.rename(target.path);
+          _downloaded.add(key);
+          return;
+        } catch (error) {
+          if (_cancelled.contains(key)) return;
+          if (attempt == 2 || !_isRetryable(error)) rethrow;
+          debugPrint('[TENZI] hymn=$key transfer interrupted; retrying');
+          // Retry from a clean partial file; never advertise unverified audio.
+          if (await partial.exists()) await partial.delete();
+          _progress[key] = 0.0;
+          notifyListeners();
+          await Future<void>.delayed(const Duration(seconds: 1));
+        }
+      }
+    } catch (_) {
+      if (!_cancelled.contains(key)) rethrow;
+    } finally {
+      _clients.remove(key)?.close(force: true);
+      try {
+        if (await partial.exists()) await partial.delete();
+      } finally {
+        _cancelled.remove(key);
+        _progress.remove(key);
+        notifyListeners();
+      }
+    }
+  }
+
+  bool _isRetryable(Object error) {
+    if (error is TimeoutException || error is SocketException) return true;
+    if (error is HttpException) {
+      final status = RegExp(r'^HTTP (\d{3})$').firstMatch(error.message);
+      if (status == null) return true; // Interrupted response/connection.
+      final code = int.parse(status.group(1)!);
+      return code == 408 || code == 429 || code >= 500;
+    }
+    return false; // No retry for invalid data, checksum or filesystem errors.
+  }
+
+  Future<void> _transfer(TenziAudioTrack track, File partial) async {
+    final key = track.number;
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 25);
+    _clients[key] = client;
+    IOSink? sink;
+    try {
       _checkCancelled(key);
       if (await partial.exists()) await partial.delete();
       final uri = Uri.parse(track.audioUrl);
@@ -181,31 +234,14 @@ class TenziAudioDownloadService extends ChangeNotifier {
       await sink.close();
       sink = null;
       _checkCancelled(key);
-      if (!await _valid(partial, track)) {
-        throw const FormatException('Recording checksum or size mismatch');
+      if (received != track.bytes) {
+        // An early connection close can end a stream without a TimeoutException.
+        throw const HttpException('Incomplete audio response');
       }
-      _checkCancelled(key);
-      // Only verified files receive the final extension.
-      if (await target.exists()) await target.delete();
-      _checkCancelled(key);
-      await partial.rename(target.path);
-      _downloaded.add(key);
-    } catch (_) {
-      if (!_cancelled.contains(key)) rethrow;
     } finally {
       client.close(force: true);
-      try {
-        await sink?.close();
-      } finally {
-        try {
-          if (await partial.exists()) await partial.delete();
-        } finally {
-          _clients.remove(key);
-          _cancelled.remove(key);
-          _progress.remove(key);
-          notifyListeners();
-        }
-      }
+      _clients.remove(key);
+      await sink?.close();
     }
   }
 

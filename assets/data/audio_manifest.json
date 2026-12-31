@@ -6,8 +6,8 @@
   "expectedBooks": 66,
   "expectedChapters": 1189,
   "availableBooks": 66,
-  "availableChapters": 1146,
-  "totalBytes": 4969816429,
+  "availableChapters": 1178,
+  "totalBytes": 5012106078,
   "books": [
     {
       "id": "mwanzo",
@@ -3014,7 +3014,7 @@
       "name": "Zaburi",
       "testament": "Agano la Kale",
       "chapterCount": 150,
-      "availableChapterCount": 115,
+      "availableChapterCount": 147,
       "chapters": [
         {
           "number": 1,
@@ -3705,6 +3705,198 @@
           "path": "v1/sw/zaburi/117.mp3",
           "bytes": 305746,
           "sha256": "38821daea5db36c7edfda508dc7835ef0344ca6c40ff7b0f6c907666f4abec9f"
+        },
+        {
+          "number": 118,
+          "path": "v1/sw/zaburi/118.mp3",
+          "bytes": 3024153,
+          "sha256": "ad5dd939db5903a9db619efbaccf9674d198ab7894ebf48ea0defaea4ca574c3"
+        },
+        {
+          "number": 120,
+          "path": "v1/sw/zaburi/120.mp3",
+          "bytes": 694866,
+          "sha256": "bcf1b7259db19d0088bc35dd8513315b84ec8008a50161f4754f2e4341bd2beb"
+        },
+        {
+          "number": 121,
+          "path": "v1/sw/zaburi/121.mp3",
+          "bytes": 773861,
+          "sha256": "925128a431a40179ec0edb5b6eeeea3d242ad39f759493fcd4c4c8d30a5c0c16"
+        },
+        {
+          "number": 122,
+          "path": "v1/sw/zaburi/122.mp3",
+          "bytes": 904682,
+          "sha256": "7d89ec0091bc29e4a32fe4908ba0cf16136fa19677f71651caee76533a41d8e7"
+        },
+        {
+          "number": 123,
+          "path": "v1/sw/zaburi/123.mp3",
+          "bytes": 633426,
+          "sha256": "9a92be84fcb59b75a11be8347b4c62b8b7e7fc1507218f181c2c20992d1d2595"
+        },
+        {
+          "number": 124,
+          "path": "v1/sw/zaburi/124.mp3",
+          "bytes": 802282,
+          "sha256": "df42ea1b07a0c58f2ed15e79d5c10bd51614b9ec492d4b4c2664ede8eb21ca71"
+        },
+        {
+          "number": 125,
+          "path": "v1/sw/zaburi/125.mp3",
+          "bytes": 801028,
+          "sha256": "351b35c69f722338890f9d9190bba476df27cdaf2eda67d2e67620c1d2ed8b1b"
+        },
+        {
+          "number": 126,
+          "path": "v1/sw/zaburi/126.mp3",
+          "bytes": 744603,
+          "sha256": "a0c80e29aa99f102f4ba009e5f5934b5a4d4edffd2a97cb213fb5e5ea44c569a"
+        },
+        {
+          "number": 127,
+          "path": "v1/sw/zaburi/127.mp3",
+          "bytes": 709913,
+          "sha256": "a1cf7eef6f3af2b456f645ced42844c043fd533571c6fddcfd7ba5d1859464df"
+        },
+        {
+          "number": 128,
+          "path": "v1/sw/zaburi/128.mp3",
+          "bytes": 731647,
+          "sha256": "37d3704f97cb85b4cd1366f27b0a4f2545a6d6c077d353871712663f0f586444"
+        },
+        {
+          "number": 129,
+          "path": "v1/sw/zaburi/129.mp3",
+          "bytes": 838226,
+          "sha256": "632fc9f8ecb2192c782348b9d63085da110e10dd7745ac8cb617ab6c86a62a1c"
+        },
+        {
+          "number": 130,
+          "path": "v1/sw/zaburi/130.mp3",
+          "bytes": 863722,
+          "sha256": "f319f075a58f0b861bd2e2f1b977590e150aed1e6393e6fc59c607fbcf3f6e99"
+        },
+        {
+          "number": 131,
+          "path": "v1/sw/zaburi/131.mp3",
+          "bytes": 547327,
+          "sha256": "ddbe346d12d305798f9e5caaeab7cd5fe988568af1bc60a23e47608fa4e1ccf5"
+        },
+        {
+          "number": 132,
+          "path": "v1/sw/zaburi/132.mp3",
+          "bytes": 1988868,
+          "sha256": "5921ed5cecc813649346e482e42963c7afbe160fc4ec0d7fc08c1ee7e55a8cb3"
+        },
+        {
+          "number": 133,
+          "path": "v1/sw/zaburi/133.mp3",
+          "bytes": 521657,
+          "sha256": "5daa855c55b2f70ac7f6520829f2be4951a98542e143a61c4d6a3ceff9de36cb"
+        },
+        {
+          "number": 134,
+          "path": "v1/sw/zaburi/134.mp3",
+          "bytes": 368440,
+          "sha256": "7b38ac30019cb2b8315a9c5f4bfe69a3a2891593c67bffd757aa1c63ead97a08"
+        },
+        {
+          "number": 135,
+          "path": "v1/sw/zaburi/135.mp3",
+          "bytes": 2306099,
+          "sha256": "30a77f5094ca72b457212b9bead999465a4b01e4c94f154f10d97d646c77f34d"
+        },
+        {
+          "number": 136,
+          "path": "v1/sw/zaburi/136.mp3",
+          "bytes": 2609537,
+          "sha256": "e3d06b244bc3d67984a43c3c4beaf5a986d6a9ceab4a14010c99e407cd55b8ae"
+        },
+        {
+          "number": 137,
+          "path": "v1/sw/zaburi/137.mp3",
+          "bytes": 1213136,
+          "sha256": "792e2ef3dd92935493d4ba590063dc3a7b8669f3ed57b179724bafca18b9dc3e"
+        },
+        {
+          "number": 138,
+          "path": "v1/sw/zaburi/138.mp3",
+          "bytes": 1100287,
+          "sha256": "fe656ef869b0c9ecf6fa861ca59f157a8d5c0f9ee2e5eaeebed504f224bc2199"
+        },
+        {
+          "number": 139,
+          "path": "v1/sw/zaburi/139.mp3",
+          "bytes": 2647990,
+          "sha256": "c553059b99c1ee81ca0bd3a1701921a5c8ae889a345fdb7a428875309d7ceb89"
+        },
+        {
+          "number": 140,
+          "path": "v1/sw/zaburi/140.mp3",
+          "bytes": 2647990,
+          "sha256": "c553059b99c1ee81ca0bd3a1701921a5c8ae889a345fdb7a428875309d7ceb89"
+        },
+        {
+          "number": 141,
+          "path": "v1/sw/zaburi/141.mp3",
+          "bytes": 1427967,
+          "sha256": "8d8590dd6a3dd0ddd3ed726dd3eec0394f2a6af068b952c9e683bcf13b5b5fc7"
+        },
+        {
+          "number": 142,
+          "path": "v1/sw/zaburi/142.mp3",
+          "bytes": 1058073,
+          "sha256": "8bd3de0f4f96403e62eaae0167ef162667f026181ba811461b6e48728e92480d"
+        },
+        {
+          "number": 143,
+          "path": "v1/sw/zaburi/143.mp3",
+          "bytes": 1782814,
+          "sha256": "1c9993d796ed5502c74a5c22cccf702a1baa2bd469e9b106e36c1113fe8eb4d0"
+        },
+        {
+          "number": 144,
+          "path": "v1/sw/zaburi/144.mp3",
+          "bytes": 1771111,
+          "sha256": "cc8bae9ba2095e0b52e1086037fb3b71d380d9d17e677c5b0af589cfdf682195"
+        },
+        {
+          "number": 145,
+          "path": "v1/sw/zaburi/145.mp3",
+          "bytes": 2255108,
+          "sha256": "4f22e24a1241a5668520b795593905ab54eebea4817854580c4496db313cd85c"
+        },
+        {
+          "number": 146,
+          "path": "v1/sw/zaburi/146.mp3",
+          "bytes": 1279591,
+          "sha256": "f4c448f611dbb8d34cb7bc9252dcca1efc553bda1c4335f452f43011e8540ab1"
+        },
+        {
+          "number": 147,
+          "path": "v1/sw/zaburi/147.mp3",
+          "bytes": 2051562,
+          "sha256": "6320c0472b706795234d47191ac30b751b47724ea691f72bd60b503430b83669"
+        },
+        {
+          "number": 148,
+          "path": "v1/sw/zaburi/148.mp3",
+          "bytes": 1484391,
+          "sha256": "1069227ec92f1384e9ba8662b123dd17fed0ed3dfc8be711f2cd6b20e9472cb0"
+        },
+        {
+          "number": 149,
+          "path": "v1/sw/zaburi/149.mp3",
+          "bytes": 1033831,
+          "sha256": "b3fcd79ca2b9210f3659deacfccb4519a48743480bfeec6225209edd8a3a9c73"
+        },
+        {
+          "number": 150,
+          "path": "v1/sw/zaburi/150.mp3",
+          "bytes": 671461,
+          "sha256": "2f402b86c35976c2b041bbcdd185f1ec7c0674d6b868e91734e6ca12b66e8de3"
         }
       ]
     },

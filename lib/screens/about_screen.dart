@@ -182,8 +182,7 @@ class _AboutScreenState extends State<AboutScreen> {
           ),
           SizedBox(height: 14),
           SelectableText(
-            'michaelnyahende8@gmail.com\n'
-            '+255784392668',
+            'support@jifunzebiblia.com',
             style: TextStyle(
               color: primaryBrown,
               fontSize: 15,

@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'home_screen.dart';
 import '../services/daily_verse_notification_service.dart';
+import '../services/mahubiri_push_service.dart';
+import '../services/mahubiri_api.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -29,6 +33,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(MahubiriApi().warmHome());
     _startAnimation();
   }
 
@@ -110,6 +115,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       DailyVerseNotificationService.openPendingNotification();
+      MahubiriPushService.homeReady();
     });
   }
 

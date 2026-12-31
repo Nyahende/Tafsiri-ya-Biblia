@@ -56,8 +56,13 @@ class _TenziAudioPanelState extends State<TenziAudioPanel> {
     setState(() => _loading = true);
     try {
       final handler = audioBibleHandler;
-      if (handler.isHymnLoaded(track)) {
-        if (handler.playbackState.value.playing) {
+      final state = handler.playbackState.value;
+      final recoverOffline =
+          handler.needsDownloadedHymnSource(track) &&
+          (!state.playing ||
+              state.processingState != AudioProcessingState.ready);
+      if (handler.isHymnLoaded(track) && !recoverOffline) {
+        if (state.playing) {
           await handler.pause();
           return;
         }
@@ -175,10 +180,15 @@ class _TenziAudioPanelState extends State<TenziAudioPanel> {
                   final state =
                       playback.data ?? audioBibleHandler.playbackState.value;
                   final active = media.data?.id == track.mediaId;
+                  final recoverOffline =
+                      audioBibleHandler.needsDownloadedHymnSource(track) &&
+                      (!state.playing ||
+                          state.processingState != AudioProcessingState.ready);
                   final busy =
                       _loading ||
                       _deleting ||
                       (active &&
+                          !recoverOffline &&
                           (state.processingState ==
                                   AudioProcessingState.loading ||
                               state.processingState ==
@@ -318,7 +328,7 @@ class _TenziAudioPanelState extends State<TenziAudioPanel> {
                                     ),
                                   )
                                 : Icon(
-                                    active && state.playing
+                                    active && state.playing && !recoverOffline
                                         ? Icons.pause_rounded
                                         : Icons.play_arrow_rounded,
                                     size: 30,

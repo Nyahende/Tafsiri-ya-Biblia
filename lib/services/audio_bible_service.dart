@@ -14,6 +14,7 @@ import 'audio_bible_download_service.dart';
 import 'tenzi_audio_catalog.dart';
 import 'tenzi_audio_download_service.dart';
 import 'tenzi_audio_media_item.dart';
+import 'tenzi_audio_source_policy.dart';
 import 'tenzi_service.dart';
 
 late final AudioBibleHandler audioBibleHandler;
@@ -164,6 +165,7 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
   bool _handlingCompletion = false;
   bool _sourceLoading = false;
   bool _stopRequested = false;
+  String? _hymnLocalPath;
   double _hymnSpeed = 1.0;
   final hymnMode = ValueNotifier<TenziPlaybackMode>(TenziPlaybackMode.stop);
   Future<void>? _hymnPreferences;
@@ -457,6 +459,20 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
         mediaItem.value?.id == track.mediaId;
   }
 
+  /// A previously streamed hymn must be reloaded when an offline recording
+  /// becomes available, or when a downloaded source needs recovery.
+  bool needsDownloadedHymnSource(TenziAudioTrack track) {
+    return !_sourceLoading &&
+        TenziAudioSourcePolicy.needsDownloadReload(
+          sameHymn: mediaItem.value?.id == track.mediaId,
+          downloaded: TenziAudioDownloadService.instance.isDownloaded(track),
+          usingLocalFile: _hymnLocalPath != null,
+          sourceReady:
+              _player.processingState != just_audio.ProcessingState.idle &&
+              playbackState.value.processingState != AudioProcessingState.error,
+        );
+  }
+
   bool get hasPreviousChapter {
     final AudioBibleChapter? chapter = currentChapter;
 
@@ -620,6 +636,7 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
   }
 
   Future<void> _clearFailedSource() async {
+    _hymnLocalPath = null;
     mediaItem.add(null);
     queue.add(const <MediaItem>[]);
     try {
@@ -642,6 +659,7 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
     final bool isSameChapter = currentItem?.id == requestedItem.id;
 
     if (!isSameChapter) {
+      _hymnLocalPath = null;
       // Preserve the old chapter's position before switching.
       if (currentChapter != null) {
         final completed =
@@ -746,15 +764,29 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
   ) async {
     await initializeHymnPreferences();
     await _restoreSavedSpeed();
-    if (mediaItem.value?.id == track.mediaId) {
+    // Check the actual verified file even when the media ID did not change.
+    final localFile = await TenziAudioDownloadService.instance.localFile(track);
+    final sameHymn = mediaItem.value?.id == track.mediaId;
+    final sourceReady =
+        _player.processingState != just_audio.ProcessingState.idle &&
+        playbackState.value.processingState != AudioProcessingState.error;
+    if (TenziAudioSourcePolicy.canReuse(
+      sameHymn: sameHymn,
+      loadedLocalPath: _hymnLocalPath,
+      availableLocalPath: localFile?.path,
+      sourceReady: sourceReady,
+    )) {
       if (_player.processingState == just_audio.ProcessingState.completed) {
         await _player.seek(Duration.zero);
       }
       return;
     }
-
-    // Resolve the local source before interrupting the current recording.
-    final localFile = await TenziAudioDownloadService.instance.localFile(track);
+    final resumePosition =
+        sameHymn &&
+            _player.processingState != just_audio.ProcessingState.completed
+        ? _player.position
+        : Duration.zero;
+    _hymnLocalPath = null;
     if (currentChapter != null) {
       await _player.pause();
       await _savePlaybackPosition();
@@ -766,14 +798,18 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
       await _player.setSpeed(_hymnSpeed);
       Duration? duration;
       if (localFile != null) {
-        try {
-          duration = await _player.setFilePath(localFile.path);
-        } catch (error) {
-          debugPrint('Tenzi local file failed; trying R2: $error');
-          duration = await _player.setUrl(track.audioUrl);
-        }
+        // A verified download is the selected source. Do not silently require
+        // internet if the local player fails: surface the error for recovery.
+        duration = await _player.setFilePath(localFile.path);
+        _hymnLocalPath = localFile.path;
+        debugPrint('[TENZI] hymn=${track.number} source=offline');
       } else {
         duration = await _player.setUrl(track.audioUrl);
+        debugPrint('[TENZI] hymn=${track.number} source=online');
+      }
+      if (resumePosition > Duration.zero &&
+          (duration == null || resumePosition < duration)) {
+        await _player.seek(resumePosition);
       }
       mediaItem.add(
         requestedItem.copyWith(duration: duration ?? track.duration),
@@ -800,7 +836,17 @@ class AudioBibleHandler extends BaseAudioHandler with SeekHandler {
   Future<void> play() async {
     if (_sourceLoading || mediaItem.value == null) return;
     final hymn = currentHymn;
-    if (hymn != null) unawaited(_recordHymn(hymn.number));
+    if (hymn != null) {
+      // Also applies to system/notification controls and resumed playback.
+      if (needsDownloadedHymnSource(hymn)) {
+        final requested = mediaItem.value!;
+        final canPlay = await _withSourceLoad(
+          () => _prepareHymn(hymn, requested),
+        );
+        if (!canPlay || !isHymnLoaded(hymn)) return;
+      }
+      unawaited(_recordHymn(hymn.number));
+    }
     await _player.play();
   }
 
