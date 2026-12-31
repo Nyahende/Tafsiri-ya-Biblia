@@ -33,7 +33,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: Jifunze-Biblia-iOS-Signed
-          run-id: 47317645645
+          run-id: 53050303652
           github-token: ${{ github.token }}
           repository: Nyahende/Tafsiri-ya-Biblia
           path: signed-ipa
